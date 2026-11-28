@@ -1,8 +1,8 @@
 {
   "display_name": "户型图3D装修设计工作台",
-  "display_name_en": "HomePlan Studio — Floorplan Audit, 3D Walkthrough & Photoreal Renovation Workbench",
-  "description_zh": "上传任意带尺寸户型图，零外部依赖内置原生 OCR 读图与 6 项几何防撞体检（门扇碰撞、客厅净宽公式、餐厅过道、衣柜净距、零重叠与承重墙锁定），一键产出 2D 彩平灯光图、三层透明预算 CSV、离线单文件 Three.js 3D 样板间（500mm 网格、换漆换地板实时跳预算、家具三档换款）、3 机位白模抓拍与双图一致性写实卷帘对比网页",
-  "description_en": "Turn any floorplan image into a millimeter-accurate JSON model with built-in OCR scan, 6-point collision audit, architectural 2D lighting plan, 3-tier budget CSV, offline single-file Three.js 3D walkthrough (500mm grid, live paint/floor budget swatches, 3-tier furniture swap), automated 3-camera clay capture, and photoreal curtain comparison",
+  "display_name_en": "HomePlan Studio — 3D Floorplan & Renovation Workbench",
+  "description_zh": "纯 Python 零外部依赖把任意户型图变成可体检防撞、可换色算预算的离线 3D 装修样板间，内置原生读图、一键全量生成、3 机位白模抓拍与 ↔ 写实卷帘对比",
+  "description_en": "Turn any floorplan image into a millimeter-accurate JSON model with built-in OCR scan, 6-point collision audit, offline Three.js 3D walkthrough, live 3-tier budget, automated 3-camera clay capture, and photoreal curtain comparison.",
   "examples_zh": [
     "用户型图3D装修设计工作台技能，先读取 01-原始户型/ 里的户型图并跑一遍 6 项防撞体检，看看门和过道有没有踩坑",
     "把体检清单里的冲突项全部按毫米修正到 6/6 全绿通过，一键生成 2D 彩平灯光图、三层预算 CSV、离线 3D 样板间、写实提示词和 3 机位干净白模图",

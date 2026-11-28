@@ -1,7 +1,7 @@
 ---
 name: homeplan-studio
 display_name: "户型图3D装修设计工作台"
-display_name_en: "HomePlan Studio — Floorplan Audit, 3D Walkthrough & Photoreal Renovation Workbench"
+display_name_en: "HomePlan Studio — 3D Floorplan & Renovation Workbench"
 version: "1.2.1"
 license: MIT
 author: "丰泽AI"
@@ -16,7 +16,9 @@ examples_zh:
   - "把体检通过后的户型方案一键生成 2D 彩平灯光图、单文件离线 3D 样板间、三层预算表和 3 机位白模图"
   - "把生成的 3 张写实实景图回填到 3D 样板间，导出带 ↔ 卷帘对比的单文件网页"
 examples_en:
-  - "Use HomePlan Studio to scan this floorplan image, run 6-point collision checks, and generate an offline 3D walkthrough simulator"
+  - "Use HomePlan Studio to scan this floorplan image and run a 6-point collision audit to catch door and corridor conflicts"
+  - "Generate the 2D lighting plan, 3-tier budget CSV, offline 3D walkthrough simulator, and 3 clean camera clay renders in one command"
+  - "Embed the 3 photorealistic interior renders back into the offline 3D simulator for interactive curtain comparison"
 ---
 
 # 户型图 3D 装修设计工作台（HomePlan Studio v1.2）
