@@ -1,0 +1,321 @@
+{
+  "meta": {
+    "project_name": "89㎡ 刚需三室两厅一卫 · 体检全绿优化定稿",
+    "version": "v2_fixed",
+    "gross_area_sqm": 89.0,
+    "net_area_sqm": 71.2,
+    "ceiling_height_mm": 2800,
+    "style_name": "原木暖白极简",
+    "footprint_mm": { "width": 9600, "depth": 7800 },
+    "assumptions": [
+      "层高按标准商品房净高 2800mm 计",
+      "卧室门按常规门洞 800–850mm、入户门按 950mm 计",
+      "硬装与定制单价按新一线城市中端半包+主流环保板材市场参考口径估算"
+    ]
+  },
+  "rooms": [
+    { "id": "kids_room", "name": "儿童房", "x": 0, "y": 0, "w": 3300, "h": 2700, "floor": "wood", "zone": "quiet" },
+    { "id": "bath_wet", "name": "卫生间湿区", "x": 0, "y": 2700, "w": 1500, "h": 1600, "floor": "tile_wet", "zone": "service" },
+    { "id": "bath_dry", "name": "干区洗漱", "x": 1500, "y": 3300, "w": 650, "h": 1000, "floor": "tile_wet", "zone": "service" },
+    { "id": "corridor", "name": "卧室走廊", "x": 2150, "y": 2700, "w": 1150, "h": 1600, "floor": "wood", "zone": "circulation" },
+    { "id": "master_bed", "name": "主卧", "x": 0, "y": 4300, "w": 3300, "h": 3500, "floor": "wood", "zone": "quiet" },
+    { "id": "entry", "name": "玄关", "x": 3300, "y": 0, "w": 3200, "h": 1300, "floor": "tile_entry", "zone": "circulation" },
+    { "id": "dining", "name": "餐厅", "x": 3300, "y": 1300, "w": 3200, "h": 2300, "floor": "wood", "zone": "social" },
+    { "id": "living", "name": "客厅", "x": 3300, "y": 3600, "w": 3200, "h": 2950, "floor": "wood", "zone": "social" },
+    { "id": "kitchen", "name": "厨房", "x": 6500, "y": 0, "w": 3100, "h": 2900, "floor": "tile_kitchen", "zone": "service" },
+    { "id": "study_room", "name": "书房客卧", "x": 6500, "y": 2900, "w": 3100, "h": 3650, "floor": "wood", "zone": "quiet" },
+    { "id": "balcony", "name": "双开间南阳台", "x": 3300, "y": 6550, "w": 6300, "h": 1250, "floor": "tile_balcony", "zone": "social" }
+  ],
+  "walls": [
+    { "id": "W_N1", "x1": 0, "y1": 0, "x2": 4400, "y2": 0, "thickness": 220, "structural": true, "exterior": true },
+    { "id": "W_N2", "x1": 5350, "y1": 0, "x2": 9600, "y2": 0, "thickness": 220, "structural": true, "exterior": true },
+    { "id": "W_W1", "x1": 0, "y1": 0, "x2": 0, "y2": 7800, "thickness": 220, "structural": true, "exterior": true },
+    { "id": "W_E1", "x1": 9600, "y1": 0, "x2": 9600, "y2": 7800, "thickness": 220, "structural": true, "exterior": true },
+    { "id": "W_S1", "x1": 0, "y1": 7800, "x2": 9600, "y2": 7800, "thickness": 220, "structural": true, "exterior": true },
+
+    { "id": "W_KIDS_E", "x1": 3300, "y1": 0, "x2": 3300, "y2": 2700, "thickness": 140, "structural": false },
+    { "id": "W_KIDS_S1", "x1": 0, "y1": 2700, "x2": 2400, "y2": 2700, "thickness": 120, "structural": false },
+    { "id": "W_KIDS_S2", "x1": 3200, "y1": 2700, "x2": 3300, "y2": 2700, "thickness": 120, "structural": false },
+
+    { "id": "W_BATH_E", "x1": 1500, "y1": 2700, "x2": 1500, "y2": 3300, "thickness": 100, "structural": false },
+    { "id": "W_BATH_E2", "x1": 1500, "y1": 4050, "x2": 1500, "y2": 4300, "thickness": 100, "structural": false },
+    { "id": "W_DRY_N", "x1": 1500, "y1": 3300, "x2": 2150, "y2": 3300, "thickness": 100, "structural": false },
+
+    { "id": "W_MB_N1", "x1": 0, "y1": 4300, "x2": 2350, "y2": 4300, "thickness": 140, "structural": true },
+    { "id": "W_MB_N2", "x1": 3200, "y1": 4300, "x2": 3300, "y2": 4300, "thickness": 140, "structural": true },
+    { "id": "W_MB_E", "x1": 3300, "y1": 4300, "x2": 3300, "y2": 7800, "thickness": 180, "structural": true },
+
+    { "id": "W_KIT_W1", "x1": 6500, "y1": 0, "x2": 6500, "y2": 1450, "thickness": 140, "structural": false },
+    { "id": "W_KIT_W2", "x1": 6500, "y1": 2650, "x2": 6500, "y2": 2900, "thickness": 140, "structural": false },
+    { "id": "W_KIT_S", "x1": 6500, "y1": 2900, "x2": 9600, "y2": 2900, "thickness": 140, "structural": true },
+
+    { "id": "W_STU_W1", "x1": 6500, "y1": 2900, "x2": 6500, "y2": 3050, "thickness": 140, "structural": false },
+    { "id": "W_STU_W2", "x1": 6500, "y1": 3850, "x2": 6500, "y2": 6550, "thickness": 140, "structural": false },
+    { "id": "W_BAL_N", "x1": 6500, "y1": 6550, "x2": 9600, "y2": 6550, "thickness": 140, "structural": false, "has_sliding_door": true }
+  ],
+  "windows": [
+    { "id": "WIN_KIDS", "x1": 750, "y1": 0, "x2": 2450, "y2": 0, "sill_mm": 900, "height_mm": 1500 },
+    { "id": "WIN_KIT", "x1": 7250, "y1": 0, "x2": 8850, "y2": 0, "sill_mm": 1000, "height_mm": 1400 },
+    { "id": "WIN_BATH", "x1": 0, "y1": 3000, "x2": 0, "y2": 3900, "sill_mm": 1400, "height_mm": 900 },
+    { "id": "WIN_MB", "x1": 550, "y1": 7800, "x2": 2750, "y2": 7800, "sill_mm": 500, "height_mm": 1950 },
+    { "id": "WIN_BAL", "x1": 3550, "y1": 7800, "x2": 9350, "y2": 7800, "sill_mm": 300, "height_mm": 2200 }
+  ],
+  "doors": [
+    {
+      "id": "D_ENTRY", "name": "入户门", "room": "entry", "type": "swing_out",
+      "x1": 4400, "y1": 0, "x2": 5350, "y2": 0, "width": 950,
+      "hinge": [4400, 0], "sweep_box": [4400, -950, 950, 950]
+    },
+    {
+      "id": "D_KIDS", "name": "儿童房门", "room": "kids_room", "type": "swing_in",
+      "x1": 2400, "y1": 2700, "x2": 3200, "y2": 2700, "width": 800,
+      "hinge": [3200, 2700], "sweep_box": [2400, 1900, 800, 800]
+    },
+    {
+      "id": "D_BATH", "name": "卫生间长虹移门", "room": "bath_wet", "type": "sliding",
+      "x1": 1500, "y1": 3300, "x2": 1500, "y2": 4050, "width": 750
+    },
+    {
+      "id": "D_MASTER", "name": "主卧门", "room": "master_bed", "type": "swing_in",
+      "x1": 2350, "y1": 4300, "x2": 3200, "y2": 4300, "width": 850,
+      "hinge": [3200, 4300], "sweep_box": [2350, 4300, 850, 850]
+    },
+    {
+      "id": "D_KIT", "name": "厨房玻璃移门", "room": "kitchen", "type": "sliding",
+      "x1": 6500, "y1": 1450, "x2": 6500, "y2": 2650, "width": 1200
+    },
+    {
+      "id": "D_STUDY", "name": "书房客卧门", "room": "study_room", "type": "swing_in",
+      "x1": 6500, "y1": 3050, "x2": 6500, "y2": 3850, "width": 800,
+      "hinge": [6500, 3050], "sweep_box": [6500, 3050, 800, 800]
+    }
+  ],
+  "furniture": [
+    {
+      "id": "F_ENTRY_CAB", "name": "玄关悬浮薄鞋柜", "room": "entry", "category": "custom_cabinet",
+      "x": 3300, "y": 80, "w": 360, "d": 1200, "h": 2600, "color": "#efe9df",
+      "door_open_side": "east", "clearance_req_mm": 500,
+      "price_tiers": [
+        { "tier": "性价比", "label": "颗粒板基础玄关柜", "price": 2400 },
+        { "tier": "主推款", "label": "ENF多层板悬浮鞋柜+换鞋凳", "price": 3600 },
+        { "tier": "质感款", "label": "实木贴皮+感应灯带一体玄关柜", "price": 5200 }
+      ],
+      "default_tier": 1, "tip": "厚度压到 360mm，底部悬空 160mm 放常穿鞋，进门通道宽阔不压迫。"
+    },
+    {
+      "id": "F_SOFA", "name": "窄深直排布艺沙发 880深", "room": "living", "category": "furniture",
+      "x": 5620, "y": 4150, "w": 880, "d": 2200, "h": 760, "color": "#6b7068",
+      "price_tiers": [
+        { "tier": "性价比", "label": "猫抓布直排三人沙发", "price": 3200 },
+        { "tier": "主推款", "label": "棉麻窄深直排沙发 880×2200", "price": 5600 },
+        { "tier": "质感款", "label": "意式小牛皮窄边直排沙发", "price": 10500 }
+      ],
+      "default_tier": 1, "tip": "3200mm 客厅净宽锁定 880mm 窄深沙发，坐深够且把过道让出来。"
+    },
+    {
+      "id": "F_COFFEE", "name": "轻盈椭圆原木茶几 550宽", "room": "living", "category": "furniture",
+      "x": 4450, "y": 4650, "w": 550, "d": 1150, "h": 400, "color": "#cfa97e",
+      "price_tiers": [
+        { "tier": "性价比", "label": "简约实木椭圆茶几", "price": 860 },
+        { "tier": "主推款", "label": "白橡木圆角轻茶几 550×1150", "price": 1680 },
+        { "tier": "质感款", "label": "黑胡桃+岩板双层茶几", "price": 3200 }
+      ],
+      "default_tier": 1, "tip": "沙发前留 620mm、电视柜前留 800mm，扫地机与人通行零磕碰。"
+    },
+    {
+      "id": "F_TV_CAB", "name": "悬空薄电视柜 350深", "room": "living", "category": "custom_cabinet",
+      "x": 3300, "y": 4300, "w": 350, "d": 2100, "h": 340, "color": "#d8c3a5",
+      "price_tiers": [
+        { "tier": "性价比", "label": "成品悬空实木电视柜", "price": 1500 },
+        { "tier": "主推款", "label": "ENF板悬空电视柜+底灯带 350深", "price": 2900 },
+        { "tier": "质感款", "label": "整墙木格栅+悬空抽屉柜", "price": 6200 }
+      ],
+      "default_tier": 1, "tip": "深度锁死 350mm 且离地 220mm 悬空，视觉显大一倍。"
+    },
+    {
+      "id": "F_DINING_TBL", "name": "圆角岩板餐桌 1.35m", "room": "dining", "category": "furniture",
+      "x": 4780, "y": 2050, "w": 1350, "d": 800, "h": 750, "color": "#d2b48c",
+      "chair_sides": ["west", "north", "south"],
+      "price_tiers": [
+        { "tier": "性价比", "label": "岩板简约餐桌一桌四椅", "price": 2400 },
+        { "tier": "主推款", "label": "白橡木圆角餐桌 1350×800 四椅", "price": 4200 },
+        { "tier": "质感款", "label": "进口哑光岩板伸缩餐桌", "price": 6800 }
+      ],
+      "default_tier": 1, "tip": "1350mm 长度贴合餐厅东区，西侧距通道边界 1480mm，拉椅 550mm 后主过道稳留 930mm。"
+    },
+    {
+      "id": "F_SIDEBOARD", "name": "窄深餐边水吧柜 360深", "room": "dining", "category": "custom_cabinet",
+      "x": 6140, "y": 1320, "w": 360, "d": 1150, "h": 2400, "color": "#ebe3d5",
+      "price_tiers": [
+        { "tier": "性价比", "label": "成品窄款餐边柜", "price": 1600 },
+        { "tier": "主推款", "label": "定制窄水吧餐边柜 360深", "price": 3300 },
+        { "tier": "质感款", "label": "高定轨道插座一体餐边柜", "price": 5600 }
+      ],
+      "default_tier": 1, "tip": "360mm 深度足够放下即热饮水机和咖啡机，不挤占餐厅动线。"
+    },
+    {
+      "id": "F_KIDS_WARDROBE", "name": "儿童房西墙衣柜（避开门弧！）", "room": "kids_room", "category": "custom_cabinet",
+      "x": 0, "y": 900, "w": 580, "d": 1700, "h": 2600, "color": "#f1ece3",
+      "door_open_side": "east", "clearance_req_mm": 600,
+      "price_tiers": [
+        { "tier": "性价比", "label": "颗粒板平开衣柜", "price": 3200 },
+        { "tier": "主推款", "label": "ENF多层板西墙通顶衣柜", "price": 4900 },
+        { "tier": "质感款", "label": "爱格板无拉手儿童衣柜", "price": 7200 }
+      ],
+      "default_tier": 1, "tip": "改放西墙彻底绕开儿童房门 90° 扫描弧，衣柜门前净空达 720mm。"
+    },
+    {
+      "id": "F_KIDS_BED", "name": "儿童房成长床 1.2m", "room": "kids_room", "category": "furniture",
+      "x": 1300, "y": 50, "w": 1900, "d": 1220, "h": 500, "color": "#dce4ea",
+      "price_tiers": [
+        { "tier": "性价比", "label": "松木儿童床+床垫", "price": 2200 },
+        { "tier": "主推款", "label": "白橡木护栏儿童床 1.2m+乳胶垫", "price": 3800 },
+        { "tier": "质感款", "label": "榉木成长床+独立袋装垫", "price": 5600 }
+      ],
+      "default_tier": 1, "tip": "靠北偏东横向布置，门扇 90° 开启区全空，南侧还能放儿童书桌。"
+    },
+    {
+      "id": "F_KIDS_DESK", "name": "儿童房学习书桌", "room": "kids_room", "category": "furniture",
+      "x": 100, "y": 80, "w": 1100, "d": 580, "h": 740, "color": "#d6b892",
+      "price_tiers": [
+        { "tier": "性价比", "label": "实木简约学习桌椅", "price": 1100 },
+        { "tier": "主推款", "label": "可升降实木学习桌+正姿椅", "price": 2400 },
+        { "tier": "质感款", "label": "大桌面电动升降学习系统", "price": 4200 }
+      ],
+      "default_tier": 1, "tip": "紧靠北窗自然采光，左侧背光不晃眼，坐姿后退留足空间。"
+    },
+    {
+      "id": "F_MB_WARDROBE", "name": "主卧北墙一门到顶衣柜", "room": "master_bed", "category": "custom_cabinet",
+      "x": 0, "y": 4300, "w": 2250, "d": 600, "h": 2650, "color": "#f0ebe1",
+      "door_open_side": "south", "clearance_req_mm": 600,
+      "price_tiers": [
+        { "tier": "性价比", "label": "颗粒板平开衣柜", "price": 4800 },
+        { "tier": "主推款", "label": "ENF多层板一门到顶衣柜", "price": 7200 },
+        { "tier": "质感款", "label": "爱格板长衣挂区高定衣柜", "price": 10800 }
+      ],
+      "default_tier": 1, "tip": "与东侧主卧门完美错开，南侧留出 680mm 充足平开门操作净距。"
+    },
+    {
+      "id": "F_MB_BED", "name": "主卧 1.8m 悬浮双人床", "room": "master_bed", "category": "furniture",
+      "x": 80, "y": 5580, "w": 2080, "d": 1860, "h": 540, "color": "#dfd7cb",
+      "price_tiers": [
+        { "tier": "性价比", "label": "布艺排骨架双人床+床垫", "price": 3600 },
+        { "tier": "主推款", "label": "白橡木悬浮大床+护脊床垫", "price": 6800 },
+        { "tier": "质感款", "label": "真皮软包床+高端弹簧垫", "price": 11500 }
+      ],
+      "default_tier": 1, "tip": "南移优化后北侧留出 680mm 衣柜开门通道，床尾过道达 1140mm。"
+    },
+    {
+      "id": "F_KIT_L1", "name": "厨房L型地柜+吊柜", "room": "kitchen", "category": "custom_cabinet",
+      "x": 6500, "y": 0, "w": 3100, "d": 600, "h": 850, "color": "#e6e2da",
+      "price_tiers": [
+        { "tier": "性价比", "label": "石英石台面基础橱柜", "price": 8800 },
+        { "tier": "主推款", "label": "ENF多层防潮橱柜+大单槽+烟灶", "price": 14800 },
+        { "tier": "质感款", "label": "进口五金+嵌入式洗碗机一体橱柜", "price": 23500 }
+      ],
+      "default_tier": 1, "tip": "遵循洗→切→炒黄金动线，吊柜下装 3500K 手扫感应切菜灯。"
+    },
+    {
+      "id": "F_KIT_L2", "name": "厨房东侧台面+零嵌冰箱", "room": "kitchen", "category": "furniture",
+      "x": 9000, "y": 600, "w": 600, "d": 2200, "h": 1850, "color": "#cfd4d8",
+      "price_tiers": [
+        { "tier": "性价比", "label": "双开门风冷冰箱 450L", "price": 3200 },
+        { "tier": "主推款", "label": "零嵌超薄法式冰箱 500L", "price": 5800 },
+        { "tier": "质感款", "label": "双系统零嵌冰箱+蒸烤一体", "price": 11200 }
+      ],
+      "default_tier": 1, "tip": "厨房中心操作过道宽度 2400mm，两人同时备菜不打架。"
+    },
+    {
+      "id": "F_VANITY", "name": "干区悬空浴室柜", "room": "bath_dry", "category": "custom_cabinet",
+      "x": 1520, "y": 3350, "w": 520, "d": 920, "h": 820, "color": "#e9e5de",
+      "price_tiers": [
+        { "tier": "性价比", "label": "陶瓷一体盆悬空柜", "price": 1600 },
+        { "tier": "主推款", "label": "实木防潮柜+智能除雾镜柜", "price": 2900 },
+        { "tier": "质感款", "label": "微水泥一体台盆+抽拉龙头", "price": 4800 }
+      ],
+      "default_tier": 1, "tip": "干湿分离早高峰互不干扰，墙排下水底部好打理。"
+    },
+    {
+      "id": "F_TOILET", "name": "智能马桶+淋浴花洒", "room": "bath_wet", "category": "furniture",
+      "x": 100, "y": 3450, "w": 700, "d": 420, "h": 460, "color": "#f6f7f8",
+      "price_tiers": [
+        { "tier": "性价比", "label": "普通虹吸马桶+恒温花洒", "price": 2200 },
+        { "tier": "主推款", "label": "泡沫盾智能马桶+钢琴键花洒", "price": 4600 },
+        { "tier": "质感款", "label": "壁挂隐蔽水箱智能马桶+暗装花洒", "price": 8900 }
+      ],
+      "default_tier": 1, "tip": "提前按坑距留好排污管与防溅五孔插座。"
+    },
+    {
+      "id": "F_STUDY_DESK", "name": "书房双人长书桌", "room": "study_room", "category": "furniture",
+      "x": 7350, "y": 5750, "w": 2100, "d": 650, "h": 750, "color": "#cfa97e",
+      "price_tiers": [
+        { "tier": "性价比", "label": "实木颗粒双人办公桌+工学椅", "price": 1900 },
+        { "tier": "主推款", "label": "北美白橡木 2.1m 悬浮书桌+工学椅", "price": 3600 },
+        { "tier": "质感款", "label": "黑胡桃升降双人桌+高配工学椅", "price": 6900 }
+      ],
+      "default_tier": 1, "tip": "紧邻南向阳台移门采光充沛，两人同时居家办公不局促。"
+    },
+    {
+      "id": "F_STUDY_SOFABED", "name": "书房抽拉两用客卧床", "room": "study_room", "category": "furniture",
+      "x": 7650, "y": 3100, "w": 1850, "d": 1020, "h": 680, "color": "#c9c4b8",
+      "price_tiers": [
+        { "tier": "性价比", "label": "布艺折叠沙发床", "price": 1800 },
+        { "tier": "主推款", "label": "实木抽拉两用榻榻米床 1.5m", "price": 3900 },
+        { "tier": "质感款", "label": "定制隐藏墨菲床+侧书柜", "price": 8600 }
+      ],
+      "default_tier": 1, "tip": "完美避开书房门 800mm 扫描弧，平时办公、亲友来访秒变客卧。"
+    },
+    {
+      "id": "F_BAL_WASH", "name": "阳台洗烘家政柜", "room": "balcony", "category": "custom_cabinet",
+      "x": 3350, "y": 6650, "w": 700, "d": 1050, "h": 2400, "color": "#f2eee6",
+      "price_tiers": [
+        { "tier": "性价比", "label": "洗衣机伴侣柜+10kg洗烘一体", "price": 4600 },
+        { "tier": "主推款", "label": "叠放热泵洗烘套装+家政收纳柜", "price": 8800 },
+        { "tier": "质感款", "label": "洗烘套装+扫拖机器人上下水基站", "price": 13600 }
+      ],
+      "default_tier": 1, "tip": "洗烘叠放藏在阳台西端，彻底解放 6.3 米南向双开间观景采光。"
+    }
+  ],
+  "hard_renovation": {
+    "description": "基础硬装按 71.2㎡ 套内面积估算（拆改砌墙、水电全改、防水找平、吊顶造型、全屋腻子乳胶漆、基础铺贴人工辅料）",
+    "items": [
+      { "name": "水电改造与全屋强弱电（含材料人工）", "unit": "㎡", "qty": 71.2, "unit_price": 155 },
+      { "name": "客餐厅+卧室木地板/瓷砖及铺贴辅料", "unit": "㎡", "qty": 62.0, "unit_price": 245, "linked_to": "floor" },
+      { "name": "厨卫防水+墙地砖铺贴与美缝", "unit": "㎡", "qty": 26.0, "unit_price": 280 },
+      { "name": "全屋石膏找平、耐水腻子与乳胶漆（含面漆）", "unit": "㎡", "qty": 185.0, "unit_price": 52, "linked_to": "wall" },
+      { "name": "客餐厅局部双眼皮吊顶+无主灯筒射灯磁吸灯", "unit": "项", "qty": 1, "unit_price": 8600 },
+      { "name": "室内实木复合门×3 + 厨卫极窄移门×2 + 踢脚线", "unit": "项", "qty": 1, "unit_price": 10800 },
+      { "name": "断桥铝南阳台封窗与窗台石", "unit": "㎡", "qty": 11.5, "unit_price": 780 }
+    ]
+  },
+  "materials": {
+    "walls": [
+      { "id": "warm_white", "name": "珍珠暖白（立邦汝窑）", "hex": "#f3eee6", "price_per_sqm": 52 },
+      { "id": "cashmere", "name": "奶杏羊绒（可可蛋奶）", "hex": "#e9dcc9", "price_per_sqm": 58 },
+      { "id": "sage", "name": "淡鼠尾草绿（莫兰迪灰绿）", "hex": "#d7e0d6", "price_per_sqm": 64 },
+      { "id": "micro_cement", "name": "暖灰艺术微水泥漆", "hex": "#dad5cd", "price_per_sqm": 118 }
+    ],
+    "floors": [
+      { "id": "light_oak", "name": "浅橡木三层实木地板", "hex": "#cfa97c", "price_per_sqm": 245 },
+      { "id": "walnut", "name": "暖胡桃鱼骨拼木地板", "hex": "#9b724f", "price_per_sqm": 325 },
+      { "id": "matte_tile", "name": "浅米灰 750×1500 柔光砖", "hex": "#dcd7ce", "price_per_sqm": 268 }
+    ]
+  },
+  "cameras": [
+    {
+      "id": "cam1", "name": "机位一 · 客餐厅全景",
+      "pos": [4900, 1380, 3250], "target": [4850, 1100, 7400], "fov": 60,
+      "desc": "站在餐厅南沿正望客厅与 6.3m 南向阳台，一次锁定沙发、茶几、悬浮电视柜与全景采光"
+    },
+    {
+      "id": "cam2", "name": "机位二 · 阳台回望客餐厅",
+      "pos": [5200, 1400, 7420], "target": [4850, 1120, 1700], "fov": 60,
+      "desc": "从南阳台斜角回望客厅、餐厅、厨房长虹移门与玄关，验证动线和餐客材质统一"
+    },
+    {
+      "id": "cam3", "name": "机位三 · 主卧暖光全景",
+      "pos": [3120, 1380, 5850], "target": [950, 980, 6100], "fov": 60,
+      "desc": "从主卧东侧望向 1.8m 悬浮床、右侧通顶衣柜与左侧南向大窗，核对卧室温馨氛围"
+    }
+  ]
+}

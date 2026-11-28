@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>HomePlan Studio · 89㎡ 离线 3D 装修样板间模拟器</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; font-family: "Microsoft YaHei", "PingFang SC", -apple-system, sans-serif; background: #ede9e1; color: #1e293b; }
+  #viewport { position: fixed; inset: 0; width: 100%; height: 100%; }
+  .glass { background: rgba(255, 253, 249, 0.90); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(214, 207, 194, 0.85); box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08); }
+  /* Top bar */
+  .topbar { position: fixed; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; z-index: 20; pointer-events: none; }
+  .topbar > * { pointer-events: auto; }
+  .brand { padding: 10px 16px; border-radius: 14px; display: flex; align-items: center; gap: 12px; }
+  .brand-badge { width: 34px; height: 34px; border-radius: 10px; background: #0f172a; color: #fff; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+  .brand h1 { font-size: 15px; font-weight: 800; line-height: 1.2; }
+  .brand p { font-size: 11.5px; color: #64748b; margin-top: 2px; }
+  .mode-bar { padding: 6px; border-radius: 999px; display: flex; gap: 4px; align-items: center; }
+  .btn { border: none; background: transparent; color: #334155; font-size: 12.5px; font-weight: 700; padding: 7px 14px; border-radius: 999px; cursor: pointer; transition: all .18s; white-space: nowrap; }
+  .btn:hover { background: rgba(15, 23, 42, 0.06); }
+  .btn.active { background: #0f172a; color: #fff; }
+  .btn.warn.active { background: #dc2626; color: #fff; }
+  .btn.ok { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+  .btn.ok.active { background: #059669; color: #fff; border-color: #059669; }
+  .ver-switch { padding: 5px; border-radius: 999px; display: flex; gap: 4px; }
+
+  /* Left Material & Camera Panel */
+  .left-panel { position: fixed; top: 74px; left: 16px; width: 248px; max-height: calc(100vh - 96px); overflow-y: auto; border-radius: 16px; padding: 11px 13px; z-index: 18; }
+  .sec-title { font-size: 11px; font-weight: 800; color: #64748b; letter-spacing: 0.5px; margin-bottom: 6px; margin-top: 9px; display: flex; justify-content: space-between; align-items: center; }
+  .sec-title:first-child { margin-top: 0; }
+  .swatch-grid { display: grid; grid-template-columns: 1fr; gap: 4px; }
+  .swatch { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 9px; border: 1.5px solid transparent; background: rgba(255,255,255,0.72); cursor: pointer; transition: all .15s; text-align: left; }
+  .swatch:hover { border-color: #cbd5e1; }
+  .swatch.active { border-color: #0f172a; background: #fff; box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
+  .swatch-color { width: 20px; height: 20px; border-radius: 5px; border: 1px solid rgba(15,23,42,0.16); flex-shrink: 0; }
+  .swatch-info { flex: 1; min-width: 0; }
+  .swatch-name { font-size: 11.5px; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .swatch-price { font-size: 10.5px; color: #64748b; }
+  .cam-btn { width: 100%; text-align: left; padding: 6px 9px; border-radius: 9px; border: 1px solid #e2e8f0; background: #fff; cursor: pointer; margin-bottom: 5px; transition: all .15s; }
+  .cam-btn:hover { border-color: #0f172a; background: #f8fafc; }
+  .cam-btn.active { border-color: #0284c7; background: #f0f9ff; }
+  .cam-btn .cn { font-size: 11.5px; font-weight: 700; color: #0f172a; }
+  .cam-btn .cd { font-size: 10px; color: #64748b; margin-top: 1px; line-height: 1.3; }
+
+  /* Right Budget & Audit Panel */
+  .right-panel { position: fixed; top: 74px; right: 16px; width: 282px; max-height: calc(100vh - 96px); overflow-y: auto; border-radius: 16px; padding: 12px 14px; z-index: 18; }
+  .total-box { background: linear-gradient(135deg, #0f172a, #1e3a5f); color: #fff; border-radius: 12px; padding: 11px 14px; margin-bottom: 9px; }
+  .total-k { font-size: 10.5px; color: #cbd5e1; }
+  .total-v { font-size: 24px; font-weight: 800; letter-spacing: 0.3px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .total-sub { font-size: 10.5px; color: #94a3b8; margin-top: 3px; }
+  .tier-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px dashed #e2e8f0; font-size: 12px; }
+  .tier-row:last-of-type { border-bottom: none; }
+  .tier-row b { font-variant-numeric: tabular-nums; color: #0f172a; }
+  .audit-card { margin-top: 9px; padding: 9px 11px; border-radius: 11px; font-size: 11px; line-height: 1.44; }
+  .audit-card.pass { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+  .audit-card.fail { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+  .audit-item { margin-top: 4px; display: flex; gap: 5px; align-items: flex-start; }
+
+  /* Furniture Inspector Modal/Card */
+  .inspector { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); width: 460px; max-width: calc(100vw - 32px); border-radius: 16px; padding: 14px 16px; z-index: 25; display: none; }
+  .inspector.show { display: block; }
+  .insp-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .insp-title { font-size: 14.5px; font-weight: 800; color: #0f172a; }
+  .insp-dim { font-size: 11.5px; color: #0284c7; font-weight: 700; margin-top: 2px; }
+  .insp-close { border: none; background: #f1f5f9; width: 26px; height: 26px; border-radius: 8px; cursor: pointer; font-weight: 800; }
+  .tier-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+  .tp { border: 1.5px solid #e2e8f0; background: #fff; border-radius: 10px; padding: 8px; cursor: pointer; text-align: left; }
+  .tp.active { border-color: #0284c7; background: #f0f9ff; }
+  .tp .t1 { font-size: 11px; font-weight: 800; color: #0284c7; }
+  .tp .t2 { font-size: 11px; color: #334155; margin-top: 2px; line-height: 1.3; }
+  .tp .t3 { font-size: 13px; font-weight: 800; color: #0f172a; margin-top: 4px; }
+  .insp-tip { font-size: 11.5px; color: #475569; background: #f8fafc; padding: 8px 10px; border-radius: 8px; border-left: 3px solid #f59e0b; }
+
+  /* Bottom Room Bar */
+  .room-bar { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); padding: 6px 8px; border-radius: 999px; display: flex; gap: 4px; z-index: 20; max-width: calc(100vw - 32px); overflow-x: auto; }
+  .rbtn { border: none; background: transparent; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #334155; cursor: pointer; white-space: nowrap; }
+  .rbtn:hover { background: rgba(15,23,42,0.06); }
+  .rbtn.active { background: #0f172a; color: #fff; }
+
+  /* Curtain Compare Overlay */
+  .compare-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px); z-index: 40; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+  .compare-overlay.show { display: flex; }
+  .cmp-head { width: 100%; max-width: 1140px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; color: #fff; }
+  .cmp-tabs { display: flex; gap: 8px; }
+  .cmp-tab { border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.08); color: #e2e8f0; padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .cmp-tab.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+  .cmp-stage { position: relative; width: 100%; max-width: 1140px; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.45); background: #0f172a; user-select: none; cursor: ew-resize; }
+  .cmp-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .cmp-after-wrap { position: absolute; inset: 0; overflow: hidden; }
+  .cmp-divider { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; box-shadow: 0 0 18px rgba(0,0,0,0.5); pointer-events: none; }
+  .cmp-handle { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 50%; background: #fff; color: #0f172a; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
+  .cmp-tag { position: absolute; top: 14px; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; background: rgba(15,23,42,0.72); color: #fff; pointer-events: none; }
+  .cmp-tag.left { left: 16px; }
+  .cmp-tag.right { right: 16px; background: rgba(2,132,199,0.88); }
+
+  /* Floating 3D collision badges */
+  #labels-layer { position: fixed; inset: 0; pointer-events: none; z-index: 12; overflow: hidden; }
+  .flabel { position: absolute; transform: translate(-50%, -100%); padding: 4px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 800; white-space: nowrap; box-shadow: 0 4px 14px rgba(15,23,42,0.18); }
+  .flabel.room { background: rgba(255,255,255,0.92); color: #0f172a; border: 1px solid #cbd5e1; }
+  .flabel.err { background: #dc2626; color: #fff; border: 2px solid #fecaca; font-size: 12px; }
+
+  /* Clean capture mode hides UI chrome for pure camera plate export */
+  body.capture-clean .topbar, body.capture-clean .left-panel, body.capture-clean .right-panel, body.capture-clean .room-bar, body.capture-clean .inspector, body.capture-clean #labels-layer { display: none !important; }
+</style>
+</head>
+<body>
+<div id="viewport"></div>
+<div id="labels-layer"></div>
+
+<div class="topbar">
+  <div class="brand glass">
+    <div class="brand-badge" id="areaBadge">89</div>
+    <div>
+      <h1 id="projTitle">户型 3D 装修模拟器</h1>
+      <p id="projSub">离线单文件 · 左键旋转 / 右键平移 / 滚轮缩放 / 点击家具换款</p>
+    </div>
+  </div>
+  <div class="mode-bar glass">
+    <button class="btn active" id="btnView3d" onclick="setViewMode('3d')">3D 鸟瞰</button>
+    <button class="btn" id="btnViewGrid" onclick="setViewMode('grid')">500mm 俯视网格</button>
+    <button class="btn" id="btnViewWalk" onclick="setViewMode('walk')">第一人称视角</button>
+    <button class="btn warn" id="btnAuditOverlay" onclick="toggleAuditOverlay()">碰撞体检叠层</button>
+    <button class="btn ok" id="btnCompare" onclick="openCompare()">↔ 写实卷帘对比</button>
+  </div>
+  <div class="ver-switch glass" id="verSwitch">
+    <button class="btn warn" id="btnFlawed" onclick="switchPlanVersion('flawed')">初版翻车</button>
+    <button class="btn ok active" id="btnFixed" onclick="switchPlanVersion('fixed')">体检全绿版</button>
+  </div>
+</div>
+
+<div class="left-panel glass">
+  <div class="sec-title"><span>墙面乳胶漆试刷</span><span id="wallCostTag">¥52/㎡</span></div>
+  <div class="swatch-grid" id="wallSwatches"></div>
+
+  <div class="sec-title"><span>客餐厅与卧室地板</span><span id="floorCostTag">¥245/㎡</span></div>
+  <div class="swatch-grid" id="floorSwatches"></div>
+
+  <div class="sec-title"><span>锁定摄影机位（用于出写实图）</span></div>
+  <div id="cameraList"></div>
+  <button class="btn" style="width:100%;margin-top:4px;border:1px solid #cbd5e1;background:#fff;border-radius:10px;" onclick="downloadSnapshot()">📷 导出当前机位干净白模 PNG</button>
+</div>
+
+<div class="right-panel glass">
+  <div class="total-box">
+    <div class="total-k" id="totalK">全屋三层参考总预算（实时联动）</div>
+    <div class="total-v" id="grandTotal">¥0</div>
+    <div class="total-sub" id="matSummary">珍珠暖白 · 浅橡木三层实木</div>
+  </div>
+  <div class="tier-row"><span>① 基础硬装（水电泥木油封窗）</span><b id="hardTotal">¥0</b></div>
+  <div class="tier-row"><span id="customCountLbl">② 全屋定制柜</span><b id="customTotal">¥0</b></div>
+  <div class="tier-row"><span>③ 成品家具与大家电</span><b id="furnTotal">¥0</b></div>
+
+  <div class="audit-card pass" id="auditBox"></div>
+</div>
+
+<div class="inspector glass" id="inspector">
+  <div class="insp-top">
+    <div>
+      <div class="insp-title" id="inspTitle">家具名称</div>
+      <div class="insp-dim" id="inspDim">尺寸信息</div>
+    </div>
+    <button class="insp-close" onclick="closeInspector()">×</button>
+  </div>
+  <div class="tier-picks" id="inspTiers"></div>
+  <div class="insp-tip" id="inspTip"></div>
+</div>
+
+<div class="room-bar glass" id="roomBar"></div>
+
+<div class="compare-overlay" id="compareOverlay">
+  <div class="cmp-head">
+    <div class="cmp-tabs" id="cmpTabs"></div>
+    <button class="btn" style="background:#fff;color:#0f172a;" onclick="closeCompare()">关闭卷帘对比 (Esc)</button>
+  </div>
+  <div class="cmp-stage" id="cmpStage">
+    <img id="cmpBefore" alt="Three.js 3D 样板间"/>
+    <div class="cmp-after-wrap" id="cmpAfterWrap"><img id="cmpAfter" alt="AI 写实室内摄影"/></div>
+    <div class="cmp-divider" id="cmpDivider"><div class="cmp-handle">↔</div></div>
+    <div class="cmp-tag left">左侧：Three.js 毫米级 3D 白模</div>
+    <div class="cmp-tag right">右侧：同机位一致 AI 写实摄影</div>
+  </div>
+</div>
+
+<script>
+/*__THREE_JS__*/
+</script>
+<script>
+const APP_DATA = /*__HOMEPLAN_DATA__*/;
+
+let currentVer = "fixed";
+let activePlan = APP_DATA.fixed;
+let activeAudit = APP_DATA.fixedAudit;
+let wallMatIdx = 0;
+let floorMatIdx = 0;
+let furnTierChoice = {};
+let showAuditOverlay = false;
+let viewMode = "3d";
+let activeCamIdx = -1;
+let activeRoomId = "all";
+
+// Three.js core
+const container = document.getElementById("viewport");
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xede9e1);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+container.appendChild(renderer.domElement);
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 80);
+
+// Smooth custom orbit + target controller (zero external OrbitControls dependency)
+const camState = {
+  target: new THREE.Vector3(4.8, 0.9, 3.9),
+  theta: 0.62,
+  phi: 0.86,
+  radius: 13.8,
+  goalTarget: new THREE.Vector3(4.8, 0.9, 3.9),
+  goalTheta: 0.62,
+  goalPhi: 0.86,
+  goalRadius: 13.8,
+  exactPos: null,
+  exactLook: null,
+};
+
+function setGoalOrbit(tx, ty, tz, theta, phi, radius) {
+  camState.exactPos = null;
+  camState.exactLook = null;
+  camState.goalTarget.set(tx, ty, tz);
+  camState.goalTheta = theta;
+  camState.goalPhi = phi;
+  camState.goalRadius = radius;
+}
+
+function setExactCamera(px, py, pz, tx, ty, tz, instant) {
+  camState.exactPos = new THREE.Vector3(px, py, pz);
+  camState.exactLook = new THREE.Vector3(tx, ty, tz);
+  if (instant) {
+    camera.position.copy(camState.exactPos);
+    camera.lookAt(camState.exactLook);
+  }
+}
+
+// Lights
+const hemi = new THREE.HemisphereLight(0xfffaf2, 0xc8bfb0, 0.92);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xfff5e4, 1.12);
+sun.position.set(6.5, 11.5, 12.0);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 35;
+sun.shadow.camera.left = -8;
+sun.shadow.camera.right = 8;
+sun.shadow.camera.top = 8;
+sun.shadow.camera.bottom = -8;
+sun.shadow.bias = -0.0005;
+scene.add(sun);
+
+const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.35);
+fillLight.position.set(-6, 8, -5);
+scene.add(fillLight);
+
+// Ground subtle base
+const basePlane = new THREE.Mesh(
+  new THREE.PlaneGeometry(40, 40),
+  new THREE.MeshStandardMaterial({ color: 0xe6e1d7, roughness: 0.95 })
+);
+basePlane.rotation.x = -Math.PI / 2;
+basePlane.position.set(4.8, -0.04, 3.9);
+basePlane.receiveShadow = true;
+scene.add(basePlane);
+
+// Procedural textures
+function makeWoodTexture(hex) {
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = hex;
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 8; i++) {
+    const y = i * 32;
+    ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)";
+    ctx.fillRect(0, y, 256, 31);
+    ctx.fillStyle = "rgba(60,40,20,0.14)";
+    ctx.fillRect(0, y + 31, 256, 1);
+    const seam = ((i * 97) % 200) + 28;
+    ctx.fillRect(seam, y, 1, 32);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(6, 6);
+  return tex;
+}
+
+function makeTileTexture(hex) {
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = hex;
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.strokeStyle = "rgba(100,116,139,0.22)";
+  ctx.lineWidth = 2;
+  for (let i = 0; i <= 256; i += 64) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(5, 5);
+  return tex;
+}
+
+let houseGroup = new THREE.Group();
+let ceilingGroup = new THREE.Group();
+let gridGroup = new THREE.Group();
+let auditGroup = new THREE.Group();
+let clickableMeshes = [];
+let labelAnchors = [];
+let wallMaterials = [];
+let woodFloorMaterials = [];
+
+scene.add(houseGroup);
+scene.add(ceilingGroup);
+scene.add(gridGroup);
+scene.add(auditGroup);
+ceilingGroup.visible = false;
+
+const M = 0.001; // mm -> meters
+
+function build500mmGrid() {
+  gridGroup.clear();
+  const fp = activePlan.meta.footprint_mm;
+  const w = fp.width * M, d = fp.depth * M;
+  const pts = [];
+  for (let x = 0; x <= fp.width + 1; x += 500) {
+    pts.push(x * M, 0.015, 0, x * M, 0.015, d);
+  }
+  for (let y = 0; y <= fp.depth + 1; y += 500) {
+    pts.push(0, 0.015, y * M, w, 0.015, y * M);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+  const lines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.42 }));
+  gridGroup.add(lines);
+  gridGroup.visible = (viewMode === "grid");
+}
+
+function addBox(parent, x, y, z, w, h, d, mat, cast = true) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = cast;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+function inferRole(f) {
+  if (f.role) return String(f.role).toLowerCase();
+  const s = ((f.id || "") + " " + (f.name || "")).toLowerCase();
+  if (s.includes("sofa") || s.includes("沙发")) return "sofa";
+  if (s.includes("coffee") || s.includes("茶几")) return "coffee_table";
+  if (s.includes("tv_cab") || s.includes("tv_console") || s.includes("电视柜")) return "tv_console";
+  if (s.includes("dining_tbl") || s.includes("dining_table") || s.includes("餐桌")) return "dining_table";
+  if (s.includes("wash") || s.includes("洗烘") || s.includes("洗衣") || s.includes("家政柜")) return "wash_tower";
+  if (s.includes("bed") || s.includes("床")) return "bed";
+  if (s.includes("kit_l1") || s.includes("kitchen_cab") || s.includes("橱柜") || s.includes("地柜")) return "kitchen_cabinet";
+  if (s.includes("toilet") || s.includes("马桶") || s.includes("淋浴")) return "toilet";
+  if (s.includes("plant") || s.includes("绿植") || s.includes("橄榄")) return "plant";
+  return f.category === "custom_cabinet" ? "wardrobe" : "furniture";
+}
+
+function addOliveTree(parent, tx, tz) {
+  const clothMat = new THREE.MeshStandardMaterial({ color: 0xf4f0e8, roughness: 0.85 });
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.15, 0.38, 18), clothMat);
+  pot.position.set(tx, 0.19, tz);
+  pot.castShadow = true;
+  parent.add(pot);
+  const stemMat = new THREE.MeshStandardMaterial({ color: 0x7a5c3e, roughness: 0.85 });
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.038, 0.92, 10), stemMat);
+  trunk.position.set(tx, 0.76, tz);
+  parent.add(trunk);
+  const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x5c7c58, roughness: 0.8 });
+  const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x72926b, roughness: 0.8 });
+  [[0, 1.25, 0, 0.22], [-0.14, 1.12, 0.08, 0.17], [0.15, 1.16, -0.06, 0.18], [0.05, 1.40, 0.06, 0.16], [-0.10, 1.32, -0.10, 0.15]].forEach(([ox, oy, oz, rad], idx) => {
+    const sp = new THREE.Mesh(new THREE.SphereGeometry(rad, 12, 10), idx % 2 === 0 ? leafMat1 : leafMat2);
+    sp.position.set(tx + ox, oy, tz + oz);
+    sp.castShadow = true;
+    parent.add(sp);
+  });
+}
+
+function nearestWallSide(f, room) {
+  if (!room) return f.d >= f.w ? "east" : "north";
+  const dW = Math.abs(f.x - room.x);
+  const dE = Math.abs((room.x + room.w) - (f.x + f.w));
+  const dN = Math.abs(f.y - room.y);
+  const dS = Math.abs((room.y + room.h) - (f.y + f.d));
+  const m = Math.min(dW, dE, dN, dS);
+  if (m === dW) return "west";
+  if (m === dE) return "east";
+  if (m === dN) return "north";
+  return "south";
+}
+
+function buildDetailedFurniture(f, roomMap) {
+  const g = new THREE.Group();
+  const x = (f.x + f.w / 2) * M;
+  const z = (f.y + f.d / 2) * M;
+  const w = f.w * M, d = f.d * M, h = f.h * M;
+  const role = inferRole(f);
+  const room = roomMap[f.room];
+  const backSide = nearestWallSide(f, room);
+  const mainMat = new THREE.MeshStandardMaterial({ color: f.color || "#d6d3d1", roughness: 0.65 });
+  const oakMat = new THREE.MeshStandardMaterial({ color: 0xc9a376, roughness: 0.58 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.35, metalness: 0.2 });
+  const clothMat = new THREE.MeshStandardMaterial({ color: 0xf4f0e8, roughness: 0.85 });
+
+  let hitMesh = null;
+
+  if (role === "sofa") {
+    hitMesh = addBox(g, x, 0.22, z, w, 0.24, d, mainMat);
+    const pillMat = new THREE.MeshStandardMaterial({ color: 0xe6d5c1, roughness: 0.85 });
+    if (d >= w) {
+      const sgn = backSide === "west" ? -1 : 1;
+      addBox(g, x + sgn * w * 0.34, 0.54, z, w * 0.24, 0.44, d - 0.16, mainMat);
+      addBox(g, x, 0.42, z - d / 2 + 0.09, w * 0.94, 0.34, 0.16, mainMat);
+      addBox(g, x, 0.42, z + d / 2 - 0.09, w * 0.94, 0.34, 0.16, mainMat);
+      for (let k = -1; k <= 1; k += 2) addBox(g, x + sgn * w * 0.14, 0.50, z + k * (d * 0.32), 0.14, 0.28, 0.36, pillMat);
+      addBox(g, x - sgn * 0.72, 0.008, z, 2.0, 0.015, d + 0.35, clothMat, false);
+    } else {
+      const sgn = backSide === "north" ? -1 : 1;
+      addBox(g, x, 0.54, z + sgn * d * 0.34, w - 0.16, 0.44, d * 0.24, mainMat);
+      addBox(g, x - w / 2 + 0.09, 0.42, z, 0.16, 0.34, d * 0.94, mainMat);
+      addBox(g, x + w / 2 - 0.09, 0.42, z, 0.16, 0.34, d * 0.94, mainMat);
+      for (let k = -1; k <= 1; k += 2) addBox(g, x + k * (w * 0.32), 0.50, z + sgn * d * 0.14, 0.36, 0.28, 0.14, pillMat);
+      addBox(g, x, 0.008, z - sgn * 0.72, w + 0.35, 0.015, 2.0, clothMat, false);
+    }
+  } else if (role === "coffee_table") {
+    hitMesh = addBox(g, x, h - 0.03, z, w, 0.05, d, oakMat);
+    const legGeo = new THREE.CylinderGeometry(0.022, 0.018, h - 0.04, 12);
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx, sz]) => {
+      const leg = new THREE.Mesh(legGeo, darkMat);
+      leg.position.set(x + sx * (w * 0.36), (h - 0.04) / 2, z + sz * (d * 0.38));
+      leg.castShadow = true;
+      g.add(leg);
+    });
+    addBox(g, x, h + 0.02, z, Math.min(0.24, w * 0.5), 0.025, Math.min(0.34, d * 0.4), clothMat);
+  } else if (role === "tv_console") {
+    hitMesh = addBox(g, x, 0.22 + h / 2, z, w, h, d, oakMat);
+    const ledMat = new THREE.MeshBasicMaterial({ color: 0xfde68a });
+    const screenMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.18, metalness: 0.35 });
+    if (d >= w) {
+      const sgn = backSide === "east" ? 1 : -1; // wall side: -1 west, +1 east
+      addBox(g, x - sgn * w * 0.35, 0.21, z, 0.03, 0.015, d * 0.94, ledMat, false);
+      const tvX = sgn < 0 ? (x - w / 2 + 0.12) : (x + w / 2 - 0.12);
+      addBox(g, tvX, 1.38, z, 0.04, 0.94, Math.min(1.66, d * 0.82), darkMat);
+      addBox(g, tvX - sgn * 0.022, 1.38, z, 0.01, 0.88, Math.min(1.60, d * 0.78), screenMat, false);
+    } else {
+      const sgn = backSide === "south" ? 1 : -1;
+      addBox(g, x, 0.21, z - sgn * d * 0.35, w * 0.94, 0.015, 0.03, ledMat, false);
+      const tvZ = sgn < 0 ? (z - d / 2 + 0.12) : (z + d / 2 - 0.12);
+      addBox(g, x, 1.38, tvZ, Math.min(1.66, w * 0.82), 0.94, 0.04, darkMat);
+      addBox(g, x, 1.38, tvZ - sgn * 0.022, Math.min(1.60, w * 0.78), 0.88, 0.01, screenMat, false);
+    }
+  } else if (role === "dining_table") {
+    hitMesh = addBox(g, x, h - 0.025, z, w, 0.045, d, oakMat);
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx, sz]) => {
+      addBox(g, x + sx * (w * 0.42), (h - 0.04) / 2, z + sz * (d * 0.38), 0.048, h - 0.04, 0.048, oakMat);
+    });
+    const chairSeatMat = new THREE.MeshStandardMaterial({ color: 0xede6dc, roughness: 0.75 });
+    const horiz = w >= d;
+    [-0.35, 0.35].forEach(off => {
+      [-1, 1].forEach(side => {
+        const cx = horiz ? (x + off) : (x + side * (w / 2 + 0.21));
+        const cz = horiz ? (z + side * (d / 2 + 0.21)) : (z + off);
+        addBox(g, cx, 0.44, cz, 0.42, 0.045, 0.40, chairSeatMat);
+        if (horiz) addBox(g, cx, 0.67, cz + side * 0.18, 0.40, 0.36, 0.04, oakMat);
+        else addBox(g, cx + side * 0.18, 0.67, cz, 0.04, 0.36, 0.40, oakMat);
+        [[-0.17,-0.16],[0.17,-0.16],[-0.17,0.16],[0.17,0.16]].forEach(([lx, lz]) => {
+          addBox(g, cx + lx, 0.22, cz + lz, 0.032, 0.43, 0.032, oakMat);
+        });
+      });
+    });
+    const pendantMat = new THREE.MeshStandardMaterial({ color: 0x2a2d34, roughness: 0.35, metalness: 0.4 });
+    const glowMat = new THREE.MeshBasicMaterial({ color: 0xfff3c4 });
+    const pw = horiz ? w * 0.72 : 0.055, pd = horiz ? 0.055 : d * 0.72;
+    addBox(g, x, 1.88, z, pw, 0.035, pd, pendantMat, false);
+    addBox(g, x, 1.86, z, pw * 0.94, 0.015, pd * 0.85, glowMat, false);
+    const rx = horiz ? w * 0.26 : 0, rz = horiz ? 0 : d * 0.26;
+    addBox(g, x - rx, 2.22, z - rz, 0.01, 0.68, 0.01, pendantMat, false);
+    addBox(g, x + rx, 2.22, z + rz, 0.01, 0.68, 0.01, pendantMat, false);
+  } else if (role === "bed") {
+    const isDouble = Math.min(w, d) >= 1.48;
+    hitMesh = addBox(g, x, 0.16, z, w, 0.24, d, oakMat);
+    addBox(g, x, 0.38, z, w - 0.06, 0.22, d - 0.06, clothMat);
+    const duvet = new THREE.MeshStandardMaterial({ color: isDouble ? 0xd9cfc1 : 0xcbd8e3, roughness: 0.85 });
+    const lampShade = new THREE.MeshStandardMaterial({ color: 0xfff4d6, emissive: 0xf59e0b, emissiveIntensity: 0.35, roughness: 0.7 });
+    if (backSide === "west" || backSide === "east") {
+      const sgn = backSide === "west" ? -1 : 1;
+      addBox(g, x - sgn * 0.20, 0.44, z, w * 0.68, 0.16, d * 0.92, duvet);
+      addBox(g, x + sgn * (w / 2 - 0.06), 0.64, z, 0.10, 0.96, d + 0.04, oakMat);
+      if (isDouble) {
+        addBox(g, x + sgn * (w / 2 - 0.32), 0.55, z - d * 0.24, 0.34, 0.14, 0.58, clothMat);
+        addBox(g, x + sgn * (w / 2 - 0.32), 0.55, z + d * 0.24, 0.34, 0.14, 0.58, clothMat);
+        [-1, 1].forEach(sd => {
+          const nz = z + sd * (d / 2 + 0.24);
+          const nx = x + sgn * (w / 2 - 0.24);
+          addBox(g, nx, 0.24, nz, 0.42, 0.44, 0.40, oakMat);
+          const base = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 0.16, 12), darkMat);
+          base.position.set(nx, 0.54, nz); g.add(base);
+          const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.18, 16), lampShade);
+          shade.position.set(nx, 0.68, nz); g.add(shade);
+        });
+      } else {
+        addBox(g, x + sgn * (w / 2 - 0.28), 0.54, z, 0.32, 0.13, 0.54, clothMat);
+      }
+    } else {
+      const sgn = backSide === "north" ? -1 : 1;
+      addBox(g, x, 0.44, z - sgn * 0.16, w * 0.90, 0.16, d * 0.68, duvet);
+      addBox(g, x, 0.60, z + sgn * (d / 2 - 0.05), w + 0.02, 0.86, 0.09, oakMat);
+      if (isDouble) {
+        addBox(g, x - w * 0.24, 0.55, z + sgn * (d / 2 - 0.32), 0.56, 0.14, 0.34, clothMat);
+        addBox(g, x + w * 0.24, 0.55, z + sgn * (d / 2 - 0.32), 0.56, 0.14, 0.34, clothMat);
+        [-1, 1].forEach(sd => {
+          const nx = x + sd * (w / 2 + 0.24);
+          const nz = z + sgn * (d / 2 - 0.24);
+          addBox(g, nx, 0.24, nz, 0.40, 0.44, 0.42, oakMat);
+          const base = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 0.16, 12), darkMat);
+          base.position.set(nx, 0.54, nz); g.add(base);
+          const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.18, 16), lampShade);
+          shade.position.set(nx, 0.68, nz); g.add(shade);
+        });
+      } else {
+        addBox(g, x, 0.54, z + sgn * (d / 2 - 0.28), 0.54, 0.13, 0.32, clothMat);
+      }
+    }
+  } else if (role === "wash_tower") {
+    hitMesh = addBox(g, x, h / 2, z, w, h, d, mainMat);
+    const drumGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.05, 22);
+    const rimGeo = new THREE.CylinderGeometry(0.245, 0.245, 0.03, 22);
+    const rimMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.4, roughness: 0.3 });
+    const faceSign = (room && (x < (room.x + room.w / 2) * M)) ? 1 : -1;
+    [0.52, 1.38].forEach(hy => {
+      const rim = new THREE.Mesh(rimGeo, rimMat);
+      rim.rotation.z = Math.PI / 2;
+      rim.position.set(x + faceSign * (w / 2 + 0.005), hy, z);
+      g.add(rim);
+      const drum = new THREE.Mesh(drumGeo, darkMat);
+      drum.rotation.z = Math.PI / 2;
+      drum.position.set(x + faceSign * (w / 2 + 0.015), hy, z);
+      g.add(drum);
+    });
+  } else if (role === "plant") {
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.15, 0.38, 18), clothMat);
+    pot.position.set(x, 0.19, z);
+    pot.castShadow = true;
+    g.add(pot);
+    hitMesh = pot;
+    const stemMat = new THREE.MeshStandardMaterial({ color: 0x7a5c3e, roughness: 0.85 });
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.038, 0.92, 10), stemMat);
+    trunk.position.set(x, 0.76, z);
+    g.add(trunk);
+    const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x5c7c58, roughness: 0.8 });
+    const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x72926b, roughness: 0.8 });
+    [[0, 1.25, 0, 0.22], [-0.14, 1.12, 0.08, 0.17], [0.15, 1.16, -0.06, 0.18], [0.05, 1.40, 0.06, 0.16], [-0.10, 1.32, -0.10, 0.15]].forEach(([ox, oy, oz, rad], idx) => {
+      const sp = new THREE.Mesh(new THREE.SphereGeometry(rad, 12, 10), idx % 2 === 0 ? leafMat1 : leafMat2);
+      sp.position.set(x + ox, oy, z + oz);
+      sp.castShadow = true;
+      g.add(sp);
+    });
+  } else if (role === "kitchen_cabinet") {
+    hitMesh = addBox(g, x, 0.425, z, w, 0.85, d, mainMat);
+    addBox(g, x, 0.865, z, w, 0.03, d + 0.02, clothMat);
+    addBox(g, x, 2.10, z - (backSide === "north" ? 0.10 : 0), w, 0.78, Math.min(0.36, d), mainMat);
+  } else if (role === "toilet") {
+    hitMesh = addBox(g, x, 0.22, z, w * 0.8, 0.42, d, clothMat);
+    addBox(g, x - w * 0.28, 0.52, z, 0.20, 0.44, d * 0.9, clothMat);
+  } else {
+    hitMesh = addBox(g, x, h / 2, z, w, h, d, mainMat);
+    if (f.category === "custom_cabinet" && h > 1.8) {
+      const trim = new THREE.MeshStandardMaterial({ color: 0xd6cfc2, roughness: 0.65 });
+      addBox(g, x, h - 0.05, z, w + 0.008, 0.06, d + 0.008, trim, false);
+      const seamMat = new THREE.MeshStandardMaterial({ color: 0xc2b9aa, roughness: 0.7 });
+      if (w >= d) {
+        const panels = Math.max(2, Math.round(w / 0.48));
+        for (let p = 1; p < panels; p++) addBox(g, x - w / 2 + (w / panels) * p, h / 2, z, 0.012, h - 0.06, d + 0.012, seamMat, false);
+      } else {
+        const panels = Math.max(2, Math.round(d / 0.48));
+        for (let p = 1; p < panels; p++) addBox(g, x, h / 2, z - d / 2 + (d / panels) * p, w + 0.012, h - 0.06, 0.012, seamMat, false);
+      }
+    }
+  }
+
+  g.traverse(obj => {
+    if (obj.isMesh) obj.userData.furniture = f;
+  });
+  if (hitMesh) clickableMeshes.push(hitMesh);
+  return g;
+}
+
+function buildScene() {
+  houseGroup.clear();
+  ceilingGroup.clear();
+  auditGroup.clear();
+  clickableMeshes = [];
+  labelAnchors = [];
+  wallMaterials = [];
+  woodFloorMaterials = [];
+
+  const wallHex = activePlan.materials.walls[wallMatIdx].hex;
+  const floorHex = activePlan.materials.floors[floorMatIdx].hex;
+  const wallMat = new THREE.MeshStandardMaterial({ color: wallHex, roughness: 0.84 });
+  const structWallTop = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
+  wallMaterials.push(wallMat);
+
+  const woodTex = makeWoodTexture(floorHex);
+  const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.62 });
+  woodFloorMaterials.push(woodMat);
+
+  const tileWetMat = new THREE.MeshStandardMaterial({ map: makeTileTexture("#dbe5e8"), roughness: 0.42 });
+  const tileKitMat = new THREE.MeshStandardMaterial({ map: makeTileTexture("#e4e6e5"), roughness: 0.45 });
+  const tileEntryMat = new THREE.MeshStandardMaterial({ map: makeTileTexture("#e5dfd5"), roughness: 0.5 });
+
+  // Floors
+  activePlan.rooms.forEach(r => {
+    let fmat = woodMat;
+    if (r.floor === "tile_wet") fmat = tileWetMat;
+    else if (r.floor === "tile_kitchen") fmat = tileKitMat;
+    else if (r.floor === "tile_entry" || r.floor === "tile_balcony") fmat = tileEntryMat;
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(r.w * M, 0.04, r.h * M), fmat);
+    mesh.position.set((r.x + r.w / 2) * M, -0.02, (r.y + r.h / 2) * M);
+    mesh.receiveShadow = true;
+    houseGroup.add(mesh);
+
+    let lx = (r.x + r.w / 2) * M;
+    let lz = (r.y + r.h / 2) * M;
+    let rlabel = `${r.name} ${(r.w * r.h / 1e6).toFixed(1)}㎡`;
+    if (r.id === "bath_dry") { lx -= 0.20; lz += 0.22; rlabel = `干区 ${(r.w * r.h / 1e6).toFixed(1)}㎡`; }
+    if (r.id === "corridor") { lx += 0.14; lz -= 0.24; rlabel = `走廊 ${(r.w * r.h / 1e6).toFixed(1)}㎡`; }
+    labelAnchors.push({ type: "room", text: rlabel, pos: new THREE.Vector3(lx, 0.12, lz) });
+  });
+
+  // Walls with real architectural window openings (cut height 2.55m for cutaway)
+  const WH = 2.55;
+  const winGlassMat = new THREE.MeshPhysicalMaterial({ color: 0xd8eefc, transparent: true, opacity: 0.28, roughness: 0.06, metalness: 0.05 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.35 });
+  const walnutDoorMat = new THREE.MeshStandardMaterial({ color: 0x6f513b, roughness: 0.55 });
+
+  function addWallBlock(x1m, z1m, x2m, z2m, yBot, yTop, thick, isStruct) {
+    const dx = x2m - x1m, dz = z2m - z1m;
+    const len = Math.hypot(dx, dz);
+    const hh = yTop - yBot;
+    if (len < 0.01 || hh < 0.01) return;
+    const geom = new THREE.BoxGeometry(len, hh, thick);
+    const topMat = (isStruct && yTop >= WH - 0.02) ? structWallTop : wallMat;
+    const mesh = new THREE.Mesh(geom, [wallMat, wallMat, topMat, wallMat, wallMat, wallMat]);
+    mesh.position.set((x1m + x2m) / 2, yBot + hh / 2, (z1m + z2m) / 2);
+    mesh.rotation.y = -Math.atan2(dz, dx);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    houseGroup.add(mesh);
+  }
+
+  activePlan.walls.forEach(w => {
+    const x1 = w.x1, y1 = w.y1, x2 = w.x2, y2 = w.y2;
+    const thick = w.thickness * M;
+    const isHoriz = Math.abs(y2 - y1) < 2;
+    const isVert = Math.abs(x2 - x1) < 2;
+
+    if (w.has_sliding_door) {
+      addWallBlock(x1 * M, y1 * M, x2 * M, y2 * M, 0, 0.12, thick, w.structural);
+      addWallBlock(x1 * M, y1 * M, x2 * M, y2 * M, 2.28, WH, thick, w.structural);
+      const len = Math.hypot((x2 - x1) * M, (y2 - y1) * M);
+      const gm = new THREE.Mesh(new THREE.BoxGeometry(len, 2.16, 0.035), winGlassMat);
+      gm.position.set((x1 + x2) / 2 * M, 1.20, (y1 + y2) / 2 * M);
+      gm.rotation.y = -Math.atan2((y2 - y1) * M, (x2 - x1) * M);
+      houseGroup.add(gm);
+      // Slim black vertical frames on balcony sliding door
+      const segs = 3;
+      for (let k = 0; k <= segs; k++) {
+        const fx = (x1 + (x2 - x1) * (k / segs)) * M;
+        const fz = (y1 + (y2 - y1) * (k / segs)) * M;
+        addBox(houseGroup, fx, 1.20, fz, 0.04, 2.16, 0.055, frameMat, false);
+      }
+      return;
+    }
+
+    // Find windows lying on this wall segment
+    const cuts = [];
+    activePlan.windows.forEach(win => {
+      if (isHoriz && Math.abs(win.y1 - y1) < 20 && Math.abs(win.y2 - y1) < 20) {
+        const a = Math.max(Math.min(x1, x2), Math.min(win.x1, win.x2));
+        const b = Math.min(Math.max(x1, x2), Math.max(win.x1, win.x2));
+        if (b - a > 50) cuts.push({ a, b, win });
+      } else if (isVert && Math.abs(win.x1 - x1) < 20 && Math.abs(win.x2 - x1) < 20) {
+        const a = Math.max(Math.min(y1, y2), Math.min(win.y1, win.y2));
+        const b = Math.min(Math.max(y1, y2), Math.max(win.y1, win.y2));
+        if (b - a > 50) cuts.push({ a, b, win });
+      }
+    });
+
+    if (cuts.length === 0) {
+      addWallBlock(x1 * M, y1 * M, x2 * M, y2 * M, 0, WH, thick, w.structural);
+      return;
+    }
+
+    cuts.sort((p, q) => p.a - q.a);
+    let cursor = isHoriz ? Math.min(x1, x2) : Math.min(y1, y2);
+    const endCoord = isHoriz ? Math.max(x1, x2) : Math.max(y1, y2);
+
+    const makeSeg = (s0, s1, yBot, yTop) => {
+      if (isHoriz) addWallBlock(s0 * M, y1 * M, s1 * M, y1 * M, yBot, yTop, thick, w.structural);
+      else addWallBlock(x1 * M, s0 * M, x1 * M, s1 * M, yBot, yTop, thick, w.structural);
+    };
+
+    cuts.forEach(c => {
+      if (c.a > cursor + 5) makeSeg(cursor, c.a, 0, WH);
+      const sill = c.win.sill_mm * M;
+      const topH = Math.min(WH - 0.14, sill + c.win.height_mm * M);
+      // Sill wall below window & lintel above window
+      if (sill > 0.02) makeSeg(c.a, c.b, 0, sill);
+      if (WH - topH > 0.02) makeSeg(c.a, c.b, topH, WH);
+
+      // Aluminum outer frame, vertical mullions, and bright translucent glass pane
+      const span = (c.b - c.a) * M;
+      const wh = topH - sill;
+      const mid = (c.a + c.b) / 2 * M;
+      const cx = isHoriz ? mid : x1 * M;
+      const cz = isHoriz ? y1 * M : mid;
+      const rotY = isHoriz ? 0 : Math.PI / 2;
+
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(span, wh, 0.03), winGlassMat);
+      glass.position.set(cx, sill + wh / 2, cz);
+      glass.rotation.y = rotY;
+      houseGroup.add(glass);
+
+      // Sill & head aluminum bars
+      const barBot = new THREE.Mesh(new THREE.BoxGeometry(span + 0.04, 0.055, thick + 0.03), frameMat);
+      barBot.position.set(cx, sill + 0.02, cz);
+      barBot.rotation.y = rotY;
+      houseGroup.add(barBot);
+
+      const barTop = new THREE.Mesh(new THREE.BoxGeometry(span + 0.04, 0.045, thick * 0.7), frameMat);
+      barTop.position.set(cx, topH - 0.02, cz);
+      barTop.rotation.y = rotY;
+      houseGroup.add(barTop);
+
+      // Vertical mullions every ~1.25m
+      const mCount = Math.max(2, Math.round(span / 1.35));
+      for (let m = 0; m <= mCount; m++) {
+        const mc = (c.a + (c.b - c.a) * (m / mCount)) * M;
+        const mul = new THREE.Mesh(new THREE.BoxGeometry(0.042, wh, 0.075), frameMat);
+        mul.position.set(isHoriz ? mc : x1 * M, sill + wh / 2, isHoriz ? y1 * M : mc);
+        mul.rotation.y = rotY;
+        houseGroup.add(mul);
+      }
+      cursor = c.b;
+    });
+    if (endCoord > cursor + 5) makeSeg(cursor, endCoord, 0, WH);
+  });
+
+  // Doors: closed walnut entry door, black-framed fluted kitchen sliding door, lintel headers over interior doors
+  activePlan.doors.forEach(d => {
+    const dx = (d.x2 - d.x1) * M, dz = (d.y2 - d.y1) * M;
+    const len = Math.hypot(dx, dz);
+    const mx = (d.x1 + d.x2) / 2 * M, mz = (d.y1 + d.y2) / 2 * M;
+    const rotY = -Math.atan2(dz, dx);
+
+    // Architectural door header lintel above 2.15m
+    addWallBlock(d.x1 * M, d.y1 * M, d.x2 * M, d.y2 * M, 2.16, WH, 0.14, false);
+
+    if (d.type === "swing_out" || (d.name && d.name.includes("入户"))) {
+      // Closed walnut entry door leaf + dark metallic handle
+      const leaf = new THREE.Mesh(new THREE.BoxGeometry(len, 2.16, 0.07), walnutDoorMat);
+      leaf.position.set(mx, 1.08, mz);
+      leaf.rotation.y = rotY;
+      leaf.castShadow = true;
+      houseGroup.add(leaf);
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.24, 0.12), frameMat);
+      handle.position.set(mx + len * 0.34, 1.05, mz + 0.04);
+      houseGroup.add(handle);
+    } else if (d.type === "sliding") {
+      const gm = new THREE.Mesh(new THREE.BoxGeometry(len, 2.15, 0.035), winGlassMat);
+      gm.position.set(mx, 1.08, mz);
+      gm.rotation.y = rotY;
+      houseGroup.add(gm);
+      // Slim outer side jambs only (keep wide openings unobstructed, no center pole blocking camera)
+      for (const frac of [0, 1]) {
+        const fx = (d.x1 + (d.x2 - d.x1) * frac) * M;
+        const fz = (d.y1 + (d.y2 - d.y1) * frac) * M;
+        addBox(houseGroup, fx, 1.08, fz, 0.038, 2.15, 0.052, frameMat, false);
+      }
+    } else if (d.sweep_box && d.type !== "swing_out") {
+      const [sx, sy, sw, sh] = d.sweep_box;
+      const plane = new THREE.Mesh(
+        new THREE.PlaneGeometry(sw * M, sh * M),
+        new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.14, side: THREE.DoubleSide })
+      );
+      plane.rotation.x = -Math.PI / 2;
+      plane.position.set((sx + sw / 2) * M, 0.012, (sy + sh / 2) * M);
+      houseGroup.add(plane);
+    }
+  });
+
+  // Interior architectural ceiling (shown ONLY in interior locked camera / walk view)
+  const fp = activePlan.meta.footprint_mm;
+  const ceilMat = new THREE.MeshStandardMaterial({ color: 0xf9f6f1, roughness: 0.92, side: THREE.DoubleSide });
+  const ceilMesh = new THREE.Mesh(new THREE.PlaneGeometry(fp.width * M, fp.depth * M), ceilMat);
+  ceilMesh.rotation.x = Math.PI / 2;
+  ceilMesh.position.set(fp.width * M / 2, WH - 0.01, fp.depth * M / 2);
+  ceilingGroup.add(ceilMesh);
+  // Dynamic 3000K recessed linear cove light strips inside actual living + master rooms
+  const coveMat = new THREE.MeshBasicMaterial({ color: 0xfff0c8 });
+  const livRoom = activePlan.rooms.find(r => (r.id + r.name).includes("living") || r.name.includes("客厅"));
+  if (livRoom) {
+    const lx1 = (livRoom.x + 320) * M, lx2 = (livRoom.x + livRoom.w - 320) * M;
+    const lz = (livRoom.y + livRoom.h * 0.45) * M, llen = Math.max(2.4, livRoom.h * M * 1.15);
+    addBox(ceilingGroup, lx1, WH - 0.035, lz, 0.05, 0.025, llen, coveMat, false);
+    addBox(ceilingGroup, lx2, WH - 0.035, lz, 0.05, 0.025, llen, coveMat, false);
+  }
+  const mbRoom = activePlan.rooms.find(r => (r.id + r.name).includes("master") || r.name.includes("主卧"));
+  if (mbRoom) {
+    addBox(ceilingGroup, (mbRoom.x + mbRoom.w / 2) * M, WH - 0.035, (mbRoom.y + mbRoom.h / 2) * M, Math.max(1.6, mbRoom.w * M - 0.9), 0.025, 0.05, coveMat, false);
+  }
+
+  // Furniture (role-driven procedural detailing)
+  const roomMap = {};
+  activePlan.rooms.forEach(r => { roomMap[r.id] = r; });
+  activePlan.furniture.forEach(f => {
+    houseGroup.add(buildDetailedFurniture(f, roomMap));
+  });
+  // Auto-add sunlit balcony potted olive tree if no explicit plant exists
+  const hasPlant = activePlan.furniture.some(f => inferRole(f) === "plant");
+  const balRoom = activePlan.rooms.find(r => (r.id + r.name).includes("balcony") || r.name.includes("阳台"));
+  if (!hasPlant && balRoom && livRoom) {
+    const tx = (livRoom.x + livRoom.w - 350) * M;
+    const tz = (balRoom.y + balRoom.h * 0.58) * M;
+    addOliveTree(houseGroup, tx, tz);
+  }
+
+  // Audit 3D red warning overlays
+  if (activeAudit && activeAudit.issues) {
+    activeAudit.issues.forEach((iss, i) => {
+      const [bx, by, bw, bh] = iss.box;
+      const redMat = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.36, depthWrite: false });
+      const box = new THREE.Mesh(new THREE.BoxGeometry(bw * M, 1.55, bh * M), redMat);
+      box.position.set((bx + bw / 2) * M, 0.78, (by + bh / 2) * M);
+      auditGroup.add(box);
+      const edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(bw * M, 1.55, bh * M)),
+        new THREE.LineBasicMaterial({ color: 0xdc2626 })
+      );
+      edges.position.copy(box.position);
+      auditGroup.add(edges);
+      labelAnchors.push({
+        type: "err",
+        text: `⚠ #${i + 1} ${iss.title}`,
+        pos: new THREE.Vector3((bx + bw / 2) * M, 1.78, (by + bh / 2) * M),
+      });
+    });
+  }
+  auditGroup.visible = showAuditOverlay || currentVer === "flawed";
+  build500mmGrid();
+}
+
+function formatRMB(n) {
+  return "¥" + Math.round(n).toLocaleString("zh-CN");
+}
+
+function updateBudgetUI() {
+  const wm = activePlan.materials.walls[wallMatIdx];
+  const fm = activePlan.materials.floors[floorMatIdx];
+  let hard = 0, custom = 0, furn = 0;
+  activePlan.hard_renovation.items.forEach(it => {
+    let up = it.unit_price;
+    if (it.linked_to === "wall") up = wm.price_per_sqm;
+    if (it.linked_to === "floor") up = fm.price_per_sqm;
+    hard += it.qty * up;
+  });
+  activePlan.furniture.forEach(f => {
+    const idx = furnTierChoice[f.id] !== undefined ? furnTierChoice[f.id] : (f.default_tier ?? 1);
+    const p = f.price_tiers[idx].price;
+    if (f.category === "custom_cabinet") custom += p; else furn += p;
+  });
+  document.getElementById("hardTotal").textContent = formatRMB(hard);
+  document.getElementById("customTotal").textContent = formatRMB(custom);
+  document.getElementById("furnTotal").textContent = formatRMB(furn);
+  document.getElementById("grandTotal").textContent = formatRMB(hard + custom + furn);
+  document.getElementById("matSummary").textContent = `${wm.name.split("（")[0]} · ${fm.name.slice(0, 10)}`;
+  document.getElementById("wallCostTag").textContent = `¥${wm.price_per_sqm}/㎡`;
+  document.getElementById("floorCostTag").textContent = `¥${fm.price_per_sqm}/㎡`;
+}
+
+function renderAuditPanel() {
+  const box = document.getElementById("auditBox");
+  box.className = "audit-card " + (activeAudit.passed ? "pass" : "fail");
+  const head = activeAudit.passed
+    ? `<b>✓ 6 项程序化防撞体检全绿通过</b>`
+    : `<b>⚠ 拦截 ${activeAudit.fail_count} 项高危布局碰撞（红区高亮）</b>`;
+  const rows = activeAudit.checks.map(c =>
+    `<div class="audit-item"><span>${c.status === "PASS" ? "✅" : "❌"}</span><span><b>${c.name.split("（")[0]}</b>：${c.summary}</span></div>`
+  ).join("");
+  box.innerHTML = head + rows;
+}
+
+function renderControls() {
+  // Wall swatches
+  document.getElementById("wallSwatches").innerHTML = activePlan.materials.walls.map((w, i) => `
+    <button class="swatch ${i === wallMatIdx ? "active" : ""}" onclick="pickWall(${i})">
+      <div class="swatch-color" style="background:${w.hex}"></div>
+      <div class="swatch-info"><div class="swatch-name">${w.name}</div><div class="swatch-price">¥${w.price_per_sqm}/㎡（联动更新硬装）</div></div>
+    </button>
+  `).join("");
+
+  // Floor swatches
+  document.getElementById("floorSwatches").innerHTML = activePlan.materials.floors.map((f, i) => `
+    <button class="swatch ${i === floorMatIdx ? "active" : ""}" onclick="pickFloor(${i})">
+      <div class="swatch-color" style="background:${f.hex}"></div>
+      <div class="swatch-info"><div class="swatch-name">${f.name}</div><div class="swatch-price">¥${f.price_per_sqm}/㎡（联动更新地面）</div></div>
+    </button>
+  `).join("");
+
+  // Cameras
+  document.getElementById("cameraList").innerHTML = activePlan.cameras.map((c, i) => `
+    <button class="cam-btn ${i === activeCamIdx ? "active" : ""}" onclick="jumpCamera(${i})">
+      <div class="cn">📸 ${c.name}</div>
+      <div class="cd">${c.desc}</div>
+    </button>
+  `).join("");
+
+  // Dynamic Room bar from actual activePlan.rooms
+  const skipIds = new Set(["bath_dry", "corridor"]);
+  const barRooms = [{ id: "all", name: "全屋总览" }].concat(
+    activePlan.rooms
+      .filter(r => !skipIds.has(r.id) && (r.w * r.h >= 2_500_000 || r.name.includes("阳台")))
+      .slice(0, 7)
+      .map(r => ({ id: r.id, name: r.name.length > 5 ? r.name.slice(0, 5) : r.name }))
+  );
+  document.getElementById("roomBar").innerHTML = barRooms.map(r => `
+    <button class="rbtn ${activeRoomId === r.id ? "active" : ""}" onclick="focusRoom('${r.id}')">${r.name}</button>
+  `).join("");
+
+  const gross = Math.round(activePlan.meta.gross_area_sqm || 89);
+  const net = (activePlan.meta.net_area_sqm || 71.2).toFixed(1);
+  const cabCount = activePlan.furniture.filter(f => f.category === "custom_cabinet").length;
+  document.getElementById("areaBadge").textContent = String(gross);
+  document.getElementById("projTitle").textContent = activePlan.meta.project_name;
+  document.getElementById("projSub").textContent = `套内 ${net}㎡ · 离线单文件 · 左键旋转 / 右键平移 / 滚轮缩放 / 点击家具换款`;
+  document.getElementById("totalK").textContent = `${gross}㎡ 全屋三层参考总预算（实时联动）`;
+  document.getElementById("customCountLbl").textContent = `② 全屋定制柜（${cabCount} 处固定柜体）`;
+  document.getElementById("verSwitch").style.display = APP_DATA.flawed ? "flex" : "none";
+  if (APP_DATA.flawedAudit) {
+    document.getElementById("btnFlawed").textContent = `初版翻车(${APP_DATA.flawedAudit.fail_count}坑)`;
+  }
+  document.getElementById("btnFlawed").classList.toggle("active", currentVer === "flawed");
+  document.getElementById("btnFixed").classList.toggle("active", currentVer === "fixed");
+  document.getElementById("btnCompare").style.display = (APP_DATA.renders && APP_DATA.renders.length > 0) ? "inline-block" : "none";
+}
+
+function getDefaultOrbit() {
+  const fp = activePlan.meta.footprint_mm;
+  const cx = fp.width * M / 2, cz = fp.depth * M / 2;
+  const rad = Math.max(10.5, Math.max(fp.width, fp.depth) * M * 1.44);
+  return { cx, cz, rad };
+}
+
+function pickWall(i) {
+  wallMatIdx = i;
+  const col = new THREE.Color(activePlan.materials.walls[i].hex);
+  wallMaterials.forEach(m => m.color.copy(col));
+  renderControls();
+  updateBudgetUI();
+}
+
+function pickFloor(i) {
+  floorMatIdx = i;
+  const tex = makeWoodTexture(activePlan.materials.floors[i].hex);
+  woodFloorMaterials.forEach(m => { m.map = tex; m.needsUpdate = true; });
+  renderControls();
+  updateBudgetUI();
+}
+
+function setViewMode(mode) {
+  viewMode = mode;
+  activeCamIdx = -1;
+  ceilingGroup.visible = false;
+  scene.background.setHex(0xede9e1);
+  camera.fov = 42;
+  camera.updateProjectionMatrix();
+  document.getElementById("btnView3d").classList.toggle("active", mode === "3d");
+  document.getElementById("btnViewGrid").classList.toggle("active", mode === "grid");
+  document.getElementById("btnViewWalk").classList.toggle("active", mode === "walk");
+  gridGroup.visible = (mode === "grid");
+  const orb = getDefaultOrbit();
+  if (mode === "3d") {
+    setGoalOrbit(orb.cx, 0.8, orb.cz, 0.62, 0.86, orb.rad);
+  } else if (mode === "grid") {
+    setGoalOrbit(orb.cx, 0.0, orb.cz, 0.001, 0.05, orb.rad);
+  } else if (mode === "walk") {
+    jumpCamera(0);
+    return;
+  }
+  renderControls();
+}
+
+function toggleAuditOverlay() {
+  showAuditOverlay = !showAuditOverlay;
+  auditGroup.visible = showAuditOverlay || currentVer === "flawed";
+  document.getElementById("btnAuditOverlay").classList.toggle("active", auditGroup.visible);
+}
+
+function switchPlanVersion(ver) {
+  if (ver === "flawed" && !APP_DATA.flawed) return;
+  currentVer = ver;
+  activePlan = ver === "flawed" ? APP_DATA.flawed : APP_DATA.fixed;
+  activeAudit = ver === "flawed" ? APP_DATA.flawedAudit : APP_DATA.fixedAudit;
+  showAuditOverlay = (ver === "flawed");
+  furnTierChoice = {};
+  closeInspector();
+  buildScene();
+  renderControls();
+  renderAuditPanel();
+  updateBudgetUI();
+  document.getElementById("btnAuditOverlay").classList.toggle("active", auditGroup.visible);
+}
+
+function focusRoom(rid) {
+  activeRoomId = rid;
+  activeCamIdx = -1;
+  if (rid === "all") {
+    setViewMode("3d");
+    return;
+  }
+  const r = activePlan.rooms.find(x => x.id === rid);
+  if (!r) return;
+  const cx = (r.x + r.w / 2) * M, cz = (r.y + r.h / 2) * M;
+  setGoalOrbit(cx, 0.8, cz, 0.52, 0.82, 5.4);
+  renderControls();
+}
+
+function jumpCamera(idx, instant = false) {
+  const c = activePlan.cameras[idx];
+  if (!c) return;
+  activeCamIdx = idx;
+  ceilingGroup.visible = true;
+  scene.background.setHex(0xe8f3fb);
+  camera.fov = c.fov || 60;
+  camera.updateProjectionMatrix();
+  setExactCamera(c.pos[0] * M, c.pos[1] * M, c.pos[2] * M, c.target[0] * M, c.target[1] * M, c.target[2] * M, instant);
+  renderControls();
+}
+
+function openInspector(f) {
+  const el = document.getElementById("inspector");
+  document.getElementById("inspTitle").textContent = f.name;
+  document.getElementById("inspDim").textContent = `外廓尺寸：${f.w} × ${f.d} × ${f.h} mm（精确锁定毫米数据源）`;
+  const curIdx = furnTierChoice[f.id] !== undefined ? furnTierChoice[f.id] : (f.default_tier ?? 1);
+  document.getElementById("inspTiers").innerHTML = f.price_tiers.map((t, i) => `
+    <button class="tp ${i === curIdx ? "active" : ""}" onclick="selectFurnTier('${f.id}', ${i})">
+      <div class="t1">${t.tier}</div>
+      <div class="t2">${t.label}</div>
+      <div class="t3">${formatRMB(t.price)}</div>
+    </button>
+  `).join("");
+  document.getElementById("inspTip").textContent = "💡 避坑与选型建议：" + (f.tip || "");
+  el.classList.add("show");
+}
+
+function selectFurnTier(fid, idx) {
+  furnTierChoice[fid] = idx;
+  const f = activePlan.furniture.find(x => x.id === fid);
+  if (f) openInspector(f);
+  updateBudgetUI();
+}
+
+function closeInspector() {
+  document.getElementById("inspector").classList.remove("show");
+}
+
+function downloadSnapshot() {
+  document.body.classList.add("capture-clean");
+  renderer.render(scene, camera);
+  const url = renderer.domElement.toDataURL("image/png");
+  document.body.classList.remove("capture-clean");
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `homeplan_${activeCamIdx >= 0 ? activePlan.cameras[activeCamIdx].id : "view"}_3d.png`;
+  a.click();
+}
+
+// Compare Curtain Logic
+let activeCompareIdx = 0;
+let compareSplit = 50;
+function openCompare(idx = 0, split = 50) {
+  if (!APP_DATA.renders || APP_DATA.renders.length === 0) return;
+  activeCompareIdx = idx;
+  compareSplit = split;
+  document.getElementById("cmpTabs").innerHTML = APP_DATA.renders.map((r, i) => `
+    <button class="cmp-tab ${i === activeCompareIdx ? "active" : ""}" onclick="openCompare(${i}, ${compareSplit})">${r.name}</button>
+  `).join("");
+  const cur = APP_DATA.renders[activeCompareIdx];
+  document.getElementById("cmpBefore").src = cur.before;
+  document.getElementById("cmpAfter").src = cur.after;
+  applySplit(compareSplit);
+  document.getElementById("compareOverlay").classList.add("show");
+}
+
+function applySplit(pct) {
+  compareSplit = Math.max(2, Math.min(98, pct));
+  document.getElementById("cmpAfterWrap").style.clipPath = `inset(0 0 0 ${compareSplit}%)`;
+  document.getElementById("cmpDivider").style.left = compareSplit + "%";
+}
+
+function closeCompare() {
+  document.getElementById("compareOverlay").classList.remove("show");
+}
+
+const cmpStage = document.getElementById("cmpStage");
+let draggingCmp = false;
+cmpStage.addEventListener("pointerdown", e => { draggingCmp = true; updateCmpFromEvent(e); });
+window.addEventListener("pointermove", e => { if (draggingCmp) updateCmpFromEvent(e); });
+window.addEventListener("pointerup", () => { draggingCmp = false; });
+function updateCmpFromEvent(e) {
+  const rect = cmpStage.getBoundingClientRect();
+  applySplit(((e.clientX - rect.left) / rect.width) * 100);
+}
+window.addEventListener("keydown", e => { if (e.key === "Escape") closeCompare(); });
+
+// Mouse interaction for 3D Orbit / Pan / Raycast click
+let isDown = false, isRight = false, moved = 0, lx = 0, ly = 0;
+const raycaster = new THREE.Raycaster();
+const mouseNDC = new THREE.Vector2();
+
+renderer.domElement.addEventListener("contextmenu", e => e.preventDefault());
+renderer.domElement.addEventListener("pointerdown", e => {
+  isDown = true; isRight = (e.button === 2); moved = 0; lx = e.clientX; ly = e.clientY;
+});
+window.addEventListener("pointermove", e => {
+  if (!isDown) return;
+  const dx = e.clientX - lx, dy = e.clientY - ly;
+  moved += Math.hypot(dx, dy);
+  lx = e.clientX; ly = e.clientY;
+  if (camState.exactPos) {
+    // break out of locked camera back to orbit
+    camState.exactPos = null;
+    activeCamIdx = -1;
+    ceilingGroup.visible = false;
+    scene.background.setHex(0xede9e1);
+    camera.fov = 42;
+    camera.updateProjectionMatrix();
+  }
+  if (!isRight) {
+    camState.goalTheta -= dx * 0.0065;
+    camState.goalPhi = Math.max(0.05, Math.min(1.48, camState.goalPhi - dy * 0.0065));
+  } else {
+    const panSpeed = camState.goalRadius * 0.0014;
+    const rightV = new THREE.Vector3(Math.cos(camState.goalTheta), 0, -Math.sin(camState.goalTheta));
+    const fwdV = new THREE.Vector3(-Math.sin(camState.goalTheta), 0, -Math.cos(camState.goalTheta));
+    camState.goalTarget.addScaledVector(rightV, -dx * panSpeed);
+    camState.goalTarget.addScaledVector(fwdV, dy * panSpeed);
+  }
+});
+window.addEventListener("pointerup", e => {
+  if (isDown && moved < 5 && !isRight && e.target === renderer.domElement) {
+    mouseNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+    mouseNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(mouseNDC, camera);
+    const hits = raycaster.intersectObjects(houseGroup.children, true);
+    const hit = hits.find(h => h.object.userData && h.object.userData.furniture);
+    if (hit) openInspector(hit.object.userData.furniture);
+  }
+  isDown = false;
+});
+renderer.domElement.addEventListener("wheel", e => {
+  e.preventDefault();
+  camState.exactPos = null;
+  camState.goalRadius = Math.max(3.2, Math.min(24, camState.goalRadius * (1 + e.deltaY * 0.001)));
+}, { passive: false });
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// Floating label projection
+const labelsLayer = document.getElementById("labels-layer");
+function syncLabels() {
+  if (document.body.classList.contains("capture-clean")) return;
+  labelsLayer.innerHTML = "";
+  const showErr = auditGroup.visible;
+  labelAnchors.forEach(a => {
+    if (a.type === "err" && !showErr) return;
+    if (a.type === "room" && activeCamIdx >= 0) return;
+    const v = a.pos.clone().project(camera);
+    if (v.z > 1) return;
+    const x = (v.x * 0.5 + 0.5) * window.innerWidth;
+    const y = (-v.y * 0.5 + 0.5) * window.innerHeight;
+    const div = document.createElement("div");
+    div.className = "flabel " + a.type;
+    div.style.left = x + "px";
+    div.style.top = y + "px";
+    div.textContent = a.text;
+    labelsLayer.appendChild(div);
+  });
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (camState.exactPos && camState.exactLook) {
+    camera.position.lerp(camState.exactPos, 0.14);
+    camera.lookAt(camState.exactLook);
+  } else {
+    camState.target.lerp(camState.goalTarget, 0.14);
+    camState.theta += (camState.goalTheta - camState.theta) * 0.14;
+    camState.phi += (camState.goalPhi - camState.phi) * 0.14;
+    camState.radius += (camState.goalRadius - camState.radius) * 0.14;
+    const sinP = Math.sin(camState.phi);
+    camera.position.set(
+      camState.target.x + camState.radius * sinP * Math.sin(camState.theta),
+      camState.target.y + camState.radius * Math.cos(camState.phi),
+      camState.target.z + camState.radius * sinP * Math.cos(camState.theta)
+    );
+    camera.lookAt(camState.target);
+  }
+  renderer.render(scene, camera);
+  syncLabels();
+}
+
+// Init
+buildScene();
+const initOrb = getDefaultOrbit();
+setGoalOrbit(initOrb.cx, 0.8, initOrb.cz, 0.62, 0.86, initOrb.rad);
+camState.target.copy(camState.goalTarget);
+camState.radius = initOrb.rad;
+renderControls();
+renderAuditPanel();
+updateBudgetUI();
+
+// URL hash automation hook for reproducible camera plates & UI inspection
+function applyHashState() {
+  const h = (location.hash || "").replace(/^#/, "");
+  if (!h) return;
+  const params = new URLSearchParams(h);
+  if (params.get("ver") === "flawed") switchPlanVersion("flawed");
+  if (params.get("ver") === "fixed") switchPlanVersion("fixed");
+  if (params.has("wall")) pickWall(parseInt(params.get("wall"), 10) || 0);
+  if (params.has("floor")) pickFloor(parseInt(params.get("floor"), 10) || 0);
+  if (params.get("view") === "grid") setViewMode("grid");
+  if (params.get("audit") === "1") { showAuditOverlay = true; auditGroup.visible = true; }
+  if (params.has("inspect")) {
+    const f = activePlan.furniture.find(x => x.id === params.get("inspect"));
+    if (f) openInspector(f);
+  }
+  if (params.has("capture")) {
+    document.body.classList.add("capture-clean");
+    const cid = params.get("capture");
+    const idx = activePlan.cameras.findIndex(c => c.id === cid);
+    if (idx >= 0) jumpCamera(idx, true);
+  }
+  if (params.get("view") === "compare") {
+    openCompare(parseInt(params.get("cam") || "0", 10), parseFloat(params.get("split") || "50"));
+  }
+}
+applyHashState();
+window.addEventListener("hashchange", applyHashState);
+animate();
+</script>
+</body>
+</html>

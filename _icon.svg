@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="hpBg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f2336"/>
+      <stop offset="55%" stop-color="#174a66"/>
+      <stop offset="100%" stop-color="#0f2d3e"/>
+    </linearGradient>
+    <linearGradient id="hpWarm" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="55%" stop-color="#e5b162"/>
+      <stop offset="100%" stop-color="#c98a3b"/>
+    </linearGradient>
+    <linearGradient id="hpMint" x1="36" y1="36" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#hpBg)"/>
+  <rect x="6.5" y="6.5" width="51" height="51" rx="14" stroke="#93c5fd" stroke-opacity="0.32" stroke-width="1.2"/>
+  <path d="M14 25L32 15L50 25V44L32 54L14 44V25Z" fill="#f8fafc" fill-opacity="0.08" stroke="#93c5fd" stroke-opacity="0.48" stroke-width="1.4"/>
+  <path d="M14 25L32 35L50 25" stroke="url(#hpWarm)" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M32 35V54" stroke="url(#hpWarm)" stroke-width="2"/>
+  <path d="M21 29V40L32 46L43 40V29" fill="url(#hpWarm)" fill-opacity="0.22" stroke="#fde68a" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M24 22L32 17.5L40 22L32 26.5L24 22Z" fill="url(#hpWarm)" fill-opacity="0.9"/>
+  <circle cx="47" cy="46" r="9.5" fill="url(#hpMint)" stroke="#0f2336" stroke-width="2.2"/>
+  <path d="M43 46.2L45.8 49L51.4 43.2" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
