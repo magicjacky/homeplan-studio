@@ -24,7 +24,7 @@
 1. **Zero-Dependency Floorplan Scan (`inspect-image`)**: Extracts room labels with exact relative coordinates (`rel_xy`), a `48×34` ASCII structural X-ray map (shear walls, interior walls, windows, sliding doors, door swings), and exterior openings in ~2 seconds using Windows native OCR + stdlib/PIL heuristics.
 2. **6-Point Millimeter Collision Audit (`check`)**: Single JSON source of truth verified against 6 architectural rules — 90° door swing arcs, living-room depth formula (dual corridors ≥550 mm), dining chair pull-out aisle (≥900 mm), wardrobe/shoe-cabinet swing clearances (≥600 mm / ≥500 mm), zero furniture overlap, and structural shear-wall lock + entry-door delivery check.
 3. **One-Command Build & 3-Camera Clay Capture (`build-all`)**: Generates 2D colored architectural & 3000K/3500K/2700K lighting plans, UTF-8 BOM 3-tier budget CSV, a single-file offline Three.js 3D simulator (flawed vs. fixed toggle, 500 mm floor grid, live paint/floor swatches updating budget, 3-tier furniture selector), wall-occluded dual-reference photoreal prompts, and 3 clean 16:9 clay camera plates via local Chrome/Edge.
-4. **Interactive `↔` Curtain Comparison (`embed-renders`)**: Packs your 3 consistent photorealistic renders back into the offline 3D simulator HTML for drag-to-compare clay vs. photography inspection.
+4. **Built-in Multi-Reference `ImageGen` & Auto-Fit `↔` Curtain Comparison (`embed-renders`)**: In WorkBuddy, invoke native `ImageGen` (`image1`/`image2`, `input_fidelity="high"`) directly from the 3 clay renders to produce consistent photorealistic interior scenes without leaving the chat; `embed-renders` automatically center-crops and compresses them to match the 16:9 clay plates (~1.3 MB single-file HTML).
 
 ## Installation
 

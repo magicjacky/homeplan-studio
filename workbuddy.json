@@ -1,16 +1,16 @@
 {
   "display_name": "户型图3D装修设计工作台",
   "display_name_en": "HomePlan Studio — 3D Floorplan & Renovation Workbench",
-  "description_zh": "纯 Python 零外部依赖把任意户型图变成可体检防撞、可换色算预算的离线 3D 装修样板间，内置原生读图、一键全量生成、3 机位白模抓拍与 ↔ 写实卷帘对比",
-  "description_en": "Turn any floorplan image into a millimeter-accurate JSON model with built-in OCR scan, 6-point collision audit, offline Three.js 3D walkthrough, live 3-tier budget, automated 3-camera clay capture, and photoreal curtain comparison.",
+  "description_zh": "纯 Python 零外部依赖把任意户型图变成可体检防撞、可换色算预算的离线 3D 装修样板间，内置原生读图、3 机位白模抓拍，并直连内置 ImageGen 双图渲染照片级实景与 ↔ 卷帘对比",
+  "description_en": "Turn any floorplan image into a millimeter-accurate JSON model with native OCR scan, 6-point collision audit, offline Three.js 3D walkthrough, live 3-tier budget, automated 3-camera clay capture, and built-in multi-reference ImageGen photoreal curtain comparison.",
   "examples_zh": [
-    "用户型图3D装修设计工作台技能，先读取 01-原始户型/ 里的户型图并跑一遍 6 项防撞体检，看看门和过道有没有踩坑",
-    "把体检清单里的冲突项全部按毫米修正到 6/6 全绿通过，一键生成 2D 彩平灯光图、三层预算 CSV、离线 3D 样板间、写实提示词和 3 机位干净白模图",
-    "把生成的 3 张写实实景图用 embed-renders 回填到 3D 样板间，导出带 ↔ 卷帘对比的单文件网页"
+    "用户型图3D装修设计工作台技能，先读取这张户型图并跑一遍 6 项防撞体检，看看门和过道有没有踩坑",
+    "把体检通过后的户型方案一键生成 2D 彩平灯光图、单文件离线 3D 样板间、三层预算表和 3 机位白模图",
+    "直接调用内置 ImageGen 把 3 张白模用双图高保真垫图渲染成照片级室内实景，并自动回填到 3D 样板间导出 ↔ 卷帘对比网页"
   ],
   "examples_en": [
-    "Use HomePlan Studio to scan this floorplan image and run a 6-point millimeter collision audit",
-    "Fix every collision to 6/6 ALL PASS and run build-all to generate the 2D lighting plan, 3-tier budget CSV, offline 3D walkthrough simulator, prompts, and 3 camera clay renders",
-    "Embed the 3 photorealistic interior renders back into the offline 3D simulator for interactive curtain comparison"
+    "Use HomePlan Studio to scan this floorplan image and run a 6-point collision audit to catch door and corridor conflicts",
+    "Generate the 2D lighting plan, 3-tier budget CSV, offline 3D walkthrough simulator, and 3 clean camera clay renders in one command",
+    "Use built-in multi-reference ImageGen to render all 3 clay views into consistent photorealistic interior photos and pack the interactive curtain comparison HTML"
   ]
 }

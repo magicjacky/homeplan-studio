@@ -36,7 +36,7 @@
 - **零依赖原生读图与结构透视（`inspect-image` + `scripts/win_ocr.ps1`）**：无需安装 PaddleOCR 或 Tesseract，2 秒内调用系统原生 OCR 与像素网格分析，直接输出所有房间中文名、精确相对坐标 `rel_xy`、`48×34` ASCII 承重墙/隔墙/窗洞/门弧透视网格，杜绝纯文本模型把主卧、客卧左右看反。
 - **6 项毫米级几何防撞门禁（`check`）**：全部 2D 图纸、预算表和 3D 模型共用同一份毫米级 JSON；初稿自动校验 6 项硬指标——室内门 90° 扫描弧防撞、客厅净宽深度公式（双通道 ≥550mm）、餐厅拉椅后主过道 ≥900mm、衣柜/鞋柜平开门净距（≥600mm / ≥500mm）、家具零重叠、黑色承重剪力墙锁定与入户门大件核查；不达标自动返回退出码 `2` 并定位红区。
 - **一条命令出全套交付（`build-all`）**：体检 `6/6 ALL PASS` 后，1 条命令一次性生成建筑级 2D 彩平与 3000K/3500K/2700K 灯光分层图、Excel UTF-8 BOM 三层透明预算 CSV、单文件离线 Three.js 3D 样板间模拟器、自动做墙体视线遮挡的 3 机位双图一致性写实提示词，以及无头 Chrome/Edge 自动抓拍的 3 张 16:9 干净白模 PNG。
-- **双图一致性写实卷帘回填（`embed-renders`）**：用「构图位置完全听图 1（Three.js 白模），软装材质色调完全听图 2（机位一写实主图）」出齐 3 张实景图后，1 条命令回填打包成带 `↔` 左右拖拽卷帘对比的单文件离线网页。
+- **原生 `ImageGen` 双图写实出图与 16:9 卷帘自动回填（`embed-renders`）**：在 WorkBuddy 中直接通过内置 `ImageGen`（支持 `image1` / `image2` 高保真多图参考）一步把 3 张白模渲染为同一套房的照片级室内实景，无需切出软件；`embed-renders` 自动按白模 16:9 比例居中裁切并压缩对齐，打包成约 1.3 MB 的单文件 `↔` 卷帘对比离线网页。
 
 ---
 
@@ -117,8 +117,8 @@ npx skills add https://github.com/magicjacky/homeplan-studio --skill homeplan-st
 # 第 3 步：打开单文件 3D 样板间交互试装（双击交付产物/04_3D装修样板间模拟器.html）
 切换初版红框 vs 全绿方案、开启 500mm 俯视网格、试刷 4 款墙漆与 3 款地板实时看预算变动、点击家具切换三档价格档位。
 
-# 第 4 步：写实图回填 ↔ 卷帘对比网页
-我把出好的 3 张写实实景图放进 03-写实渲染/ 里了，帮我用 embed-renders 回填到 3D 样板间，导出带 ↔ 卷帘对比的单文件网页。
+# 第 4 步：直接用 WorkBuddy 内置 ImageGen 出 3 张写实实景并回填 ↔ 卷帘网页
+直接调用内置 ImageGen，用 work/plates/ 里的 3 张白模做高保真双图垫图（机位一用 cam1_3d，机位二/三同时传白模 + cam1_real）生成 3 张照片级实景图，再运行 embed-renders 打包成带 ↔ 卷帘对比的单文件网页。
 ```
 
 ---
@@ -168,7 +168,7 @@ python scripts/homeplan.py embed-renders "交付产物/04_3D装修样板间模�
 
 ```text
 homeplan-studio/
-├─ SKILL.md                     # Agent Skill 主规范与 WorkBuddy 中文元数据（v1.2.1）
+├─ SKILL.md                     # Agent Skill 主规范与 WorkBuddy 中文元数据（v1.3.0）
 ├─ workbuddy.json               # WorkBuddy 官方技能市场展示配置与示例指令
 ├─ _icon.svg                    # 技能专属矢量图标
 ├─ LICENSE                      # MIT License

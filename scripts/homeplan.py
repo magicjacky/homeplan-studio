@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HomePlan Studio v1.2.1 — Zero-dependency Universal Floorplan Audit, 2D Lighting Plan, Offline 3D Simulator, Camera Capture & Budget CLI."""
+"""HomePlan Studio v1.3.0 — Zero-dependency Universal Floorplan Audit, 2D Lighting Plan, Offline 3D Simulator, Camera Capture, Native ImageGen Photoreal & Budget CLI."""
 
 import argparse
 import base64
@@ -1173,11 +1173,46 @@ def capture_html_views(sim_html: Path, out_dir: Path, ui_previews: bool = False)
     return {"chrome": chrome, "captured": written}
 
 
-def img_to_data_uri(path: Path) -> str:
+def img_to_data_uri(path: Path, match_size: Optional[Tuple[int, int]] = None, jpeg_quality: int = 90) -> str:
+    """Encode image to data URI; when match_size is given and Pillow is available, center-crop to exact aspect ratio & resize."""
+    if match_size is not None:
+        try:
+            import io
+            from PIL import Image
+            tw, th = match_size
+            im = Image.open(path).convert("RGB")
+            src_ratio = im.width / max(im.height, 1)
+            dst_ratio = tw / max(th, 1)
+            if abs(src_ratio - dst_ratio) > 0.02:
+                if src_ratio < dst_ratio:
+                    nh = int(round(im.width / dst_ratio))
+                    top = max(0, (im.height - nh) // 2)
+                    im = im.crop((0, top, im.width, min(im.height, top + nh)))
+                else:
+                    nw = int(round(im.height * dst_ratio))
+                    left = max(0, (im.width - nw) // 2)
+                    im = im.crop((left, 0, min(im.width, left + nw), im.height))
+            if im.size != (tw, th):
+                im = im.resize((tw, th), Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            im.save(buf, format="JPEG", quality=jpeg_quality, optimize=True)
+            b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+            return f"data:image/jpeg;base64,{b64}"
+        except Exception:
+            pass
     ext = path.suffix.lower().lstrip(".")
     mime = "image/jpeg" if ext in ("jpg", "jpeg") else "image/png"
     b64 = base64.b64encode(path.read_bytes()).decode("ascii")
     return f"data:{mime};base64,{b64}"
+
+
+def _probe_img_size(path: Path) -> Optional[Tuple[int, int]]:
+    try:
+        from PIL import Image
+        with Image.open(path) as im:
+            return im.size
+    except Exception:
+        return None
 
 
 def _split_pair(spec: str) -> Tuple[Path, Path]:
@@ -1190,10 +1225,15 @@ def _split_pair(spec: str) -> Tuple[Path, Path]:
 
 def embed_renders_into_html(sim_html: Path, cam_pairs: List[Tuple[str, str, Path, Path]], out_html: Path) -> None:
     text = sim_html.read_text(encoding="utf-8")
-    renders = [
-        {"id": cid, "name": cname, "before": img_to_data_uri(p3d), "after": img_to_data_uri(preal)}
-        for cid, cname, p3d, preal in cam_pairs
-    ]
+    renders = []
+    for cid, cname, p3d, preal in cam_pairs:
+        sz = _probe_img_size(p3d)
+        renders.append({
+            "id": cid,
+            "name": cname,
+            "before": img_to_data_uri(p3d),
+            "after": img_to_data_uri(preal, match_size=sz, jpeg_quality=90),
+        })
     marker = '"renders": []'
     replacement = '"renders": ' + json.dumps(renders, ensure_ascii=False)
     if marker not in text:
@@ -1436,7 +1476,7 @@ def package_skill(zip_out: Path) -> Dict[str, Any]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="HomePlan Studio v1.2.1 Universal CLI")
+    ap = argparse.ArgumentParser(description="HomePlan Studio v1.3.0 Universal CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("doctor", help="Environment self-check")
@@ -1502,7 +1542,7 @@ def main() -> int:
         chrome = find_chrome()
         ok = sys.version_info >= (3, 9) and three_ok and tpl_ok
         print(json.dumps({
-            "ok": ok, "version": "1.2.1",
+            "ok": ok, "version": "1.3.0",
             "python": f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}",
             "three_js_ready": three_ok, "template_3d_ready": tpl_ok,
             "headless_browser": chrome or "not_found", "zero_external_deps": True,
